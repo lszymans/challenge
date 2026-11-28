@@ -1,0 +1,67 @@
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+import 'package:injectable/injectable.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../module/error/page_not_found_page.dart';
+import '../../module/home/home_page.dart';
+import '../../module/home/vm/home_vm.dart';
+import '../vm/base/base.dart';
+import 'router_middleware.dart';
+
+part 'app_pages.dart';
+part 'app_routes.dart';
+
+@singleton
+class AppRouter {
+  AppRouter(RouterMiddleware routerMiddleware, VmRouteObserver vmRouteObserver)
+    : router = GoRouter(
+        initialLocation: Paths.home,
+        debugLogDiagnostics: kDebugMode,
+        routes: AppPages.routes,
+        redirect: routerMiddleware.handle,
+        observers: [vmRouteObserver],
+        errorPageBuilder: (context, state) =>
+            getTransitionPage(child: const PageNotFoundPage(), state: state),
+      );
+
+  final GoRouter router;
+
+  final GlobalKey<ScaffoldState> homeScaffoldKey = GlobalKey(
+    debugLabel: 'homeScaffoldKey',
+  );
+
+  static Page<void> getPage({
+    required Widget child,
+    required GoRouterState state,
+  }) {
+    return MaterialPage(key: state.pageKey, child: child);
+  }
+
+  static Page<void> getTransitionPage({
+    required Widget child,
+    required GoRouterState state,
+  }) {
+    return CustomTransitionPage(
+      key: state.pageKey,
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return SlideTransition(
+          position: Tween(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(animation),
+          child: SlideTransition(
+            position: Tween(
+              begin: Offset.zero,
+              end: const Offset(-1, 0),
+            ).animate(secondaryAnimation),
+            child: child,
+          ),
+        );
+      },
+      transitionDuration: const Duration(milliseconds: 200),
+      reverseTransitionDuration: const Duration(milliseconds: 200),
+    );
+  }
+}

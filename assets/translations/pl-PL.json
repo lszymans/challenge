@@ -1,0 +1,12 @@
+{
+  "appName": "Challenge",
+  "menuHome": "Pulpit",
+  "menuTeam": "Zespół",
+  "back": "Wstecz",
+  "errorPageNotFound": "Nie odnaleziono strony!",
+  "language": "Język",
+  "account": "Konto",
+  "selectLanguage": "Wybierz język",
+  "settings": "Ustawienia",
+  "aboutApp": "@:appName - informacje"
+}

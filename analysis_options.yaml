@@ -1,0 +1,123 @@
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  page_width: 100
+  trailing_commas: preserve
+
+analyzer:
+  language:
+    strict-inference: true
+    strict-casts: true
+    strict-raw-types: true
+
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.mocks.dart"
+    - "**/*.gr.dart"
+    - "**/*.config.dart"
+    - "**/*.gen.dart"
+    - "**/*.pb*.dart"
+    - "lib/generated/**"
+    - "lib/l10n/generated/**"
+    - "lib/generated_plugin_registrant.dart"
+    - "test_bundle.dart"
+    - "build/**"
+    - ".dart_tool/**"
+    - ".fvm/**"
+    - android/**
+    - ios/**
+    - web/**
+
+  errors:
+    unawaited_futures: warning
+    avoid_dynamic_calls: warning
+    use_build_context_synchronously: error
+    close_sinks: warning
+    cancel_subscriptions: warning
+    unrelated_type_equality_checks: error
+    collection_methods_unrelated_type: error
+    unused_import: warning
+    unused_local_variable: warning
+    dead_code: warning
+    todo: info
+
+linter:
+  rules:
+    - avoid_catching_errors
+    - avoid_dynamic_calls
+    - avoid_slow_async_io
+    - avoid_type_to_string
+    - avoid_void_async
+    - cancel_subscriptions
+    - close_sinks
+    - comment_references
+    - literal_only_boolean_expressions
+    - no_adjacent_strings_in_list
+    - no_runtimeType_toString
+    - no_self_assignments
+    - only_throw_errors
+    - prefer_void_to_null
+    - test_types_in_equals
+    - throw_in_finally
+    - unawaited_futures
+    - unnecessary_statements
+    - unnecessary_unawaited
+    - switch_on_type
+    - discarded_futures
+    - use_string_buffers
+    - prefer_relative_imports
+    - avoid_relative_lib_imports
+    - combinators_ordering
+    - directives_ordering
+    - eol_at_end_of_file
+    - secure_pubspec_urls
+    - sort_pub_dependencies
+    - unnecessary_library_directive
+    - sized_box_shrink_expand
+    - use_colored_box
+    - use_decorated_box
+    - sort_child_properties_last
+    - prefer_const_constructors
+    - prefer_const_constructors_in_immutables
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - avoid_bool_literals_in_conditional_expressions
+    - avoid_escaping_inner_quotes
+    - avoid_field_initializers_in_const_classes
+    - avoid_multiple_declarations_per_line
+    - avoid_positional_boolean_parameters
+    - avoid_unused_constructor_parameters
+    - cascade_invocations
+    - deprecated_consistency
+    - join_return_with_assignment
+    - leading_newlines_in_multiline_strings
+    - matching_super_parameters
+    - missing_whitespace_between_adjacent_strings
+    - no_literal_bool_comparisons
+    - noop_primitive_operations
+    - parameter_assignments
+    - prefer_asserts_in_initializer_lists
+    - prefer_final_in_for_each
+    - prefer_final_locals
+    - prefer_if_elements_to_conditional_expressions
+    - prefer_int_literals
+    - prefer_null_aware_method_calls
+    - prefer_single_quotes
+    - sort_constructors_first
+    - sort_unnamed_constructors_first
+    - tighten_type_of_initializing_formals
+    - unnecessary_breaks
+    - unnecessary_lambdas
+    - unnecessary_null_aware_operator_on_extension_on_nullable
+    - unnecessary_null_checks
+    - unnecessary_parenthesis
+    - unnecessary_raw_strings
+    - use_enums
+    - use_named_constants
+    - use_null_aware_elements
+    - use_setters_to_change_properties
+    - use_to_and_as_if_applicable
+    - document_ignores
+    - missing_code_block_language_in_doc_comment
+    - library_annotations

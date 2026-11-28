@@ -1,0 +1,12 @@
+{
+  "appName": "Challenge",
+  "menuHome": "Home",
+  "menuTeam": "Team",
+  "back": "Back",
+  "errorPageNotFound": "Page not found!",
+  "language": "Language",
+  "account": "Account",
+  "selectLanguage": "Select language",
+  "settings": "Settings",
+  "aboutApp": "About @:appName"
+}
