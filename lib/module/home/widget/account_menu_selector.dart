@@ -33,24 +33,6 @@ class AccountMenuSelector extends StatelessWidget {
           ),
           PopupMenuItem<Widget>(
             child: ListTile(
-              leading: const Icon(Icons.settings, color: AppColors.gray),
-              title: Text(context.tr(LocaleKeys.settings), style: textStyle),
-              onTap: () {
-                context.pop();
-              },
-            ),
-          ),
-          PopupMenuItem<Widget>(
-            child: ListTile(
-              leading: const Icon(Icons.info_outline, color: AppColors.gray),
-              title: Text(context.tr(LocaleKeys.aboutApp), style: textStyle),
-              onTap: () {
-                context.pop();
-              },
-            ),
-          ),
-          PopupMenuItem<Widget>(
-            child: ListTile(
               leading: const Icon(Icons.logout, color: AppColors.gray),
               title: Text(context.tr(LocaleKeys.signOut), style: textStyle),
               onTap: () {

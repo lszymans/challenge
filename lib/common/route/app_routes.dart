@@ -17,7 +17,7 @@ abstract class Paths {
   static String loginFrom(String location) =>
       location == home ? login : Uri(path: login, queryParameters: {'from': location}).toString();
 
-  static const reviewPattern = '/review/:customerId';
+  static const reviewPattern = 'review/:customerId';
 
   static String review(String customerId) => '/review/${Uri.encodeComponent(customerId)}';
 }

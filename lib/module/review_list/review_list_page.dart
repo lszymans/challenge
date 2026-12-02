@@ -140,7 +140,7 @@ class _CustomerList extends StatelessWidget {
                         return CustomerTile(
                           row: row,
                           showOwner: showOwner,
-                          onOpen: () => context.push(Paths.review(row.customer.id)),
+                          onOpen: () => context.go(Paths.review(row.customer.id)),
                           onDownloadPdf: vm.downloadPdf,
                           onDeleteDraft: vm.deleteDraft,
                         );

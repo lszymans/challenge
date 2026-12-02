@@ -127,22 +127,6 @@ class AccountMenuSheet extends StatelessWidget {
             subtitle: Text(GetIt.I<IAuthRepository>().currentUser?.email ?? ''),
           ),
           ListTile(
-            leading: const Icon(Icons.settings),
-            title: Text(context.tr(LocaleKeys.settings)),
-            onTap: () {
-              context.pop();
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.settings),
-            title: Text(
-              context.tr(LocaleKeys.aboutApp),
-            ),
-            onTap: () {
-              context.pop();
-            },
-          ),
-          ListTile(
             leading: const Icon(Icons.logout),
             title: Text(context.tr(LocaleKeys.signOut)),
             onTap: () {
