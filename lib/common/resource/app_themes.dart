@@ -124,6 +124,41 @@ class AppThemes {
         ),
       ),
     ),
+    // The scheme's surface is pure black, so dialogs need their own surface and outline to
+    // stand out from the page.
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.inputFill,
+      surfaceTintColor: AppColors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimens.textFieldRadius),
+        side: const BorderSide(color: AppColors.neutral90),
+      ),
+      titleTextStyle: AppTypography.h2.copyWith(color: AppColors.white),
+      contentTextStyle: AppTypography.defaultMediumL.copyWith(color: AppColors.neutral20),
+    ),
+    // The date picker has its own theme, and its selection colors default to the black
+    // `primary`.
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColors.inputFill,
+      surfaceTintColor: AppColors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimens.textFieldRadius),
+        side: const BorderSide(color: AppColors.neutral90),
+      ),
+      headerForegroundColor: AppColors.white,
+      dividerColor: AppColors.neutral90,
+      subHeaderForegroundColor: AppColors.neutral20,
+      weekdayStyle: AppTypography.defaultBoldM.copyWith(color: AppColors.neutral70),
+      dayForegroundColor: _pickerForeground,
+      dayBackgroundColor: _pickerBackground,
+      todayForegroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? AppColors.neutral0 : AppColors.orange,
+      ),
+      todayBackgroundColor: _pickerBackground,
+      todayBorder: const BorderSide(color: AppColors.orange),
+      yearForegroundColor: _pickerForeground,
+      yearBackgroundColor: _pickerBackground,
+    ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.orange,
       selectionColor: AppColors.orange.withValues(alpha: 0.4),
@@ -167,5 +202,16 @@ class AppThemes {
       style: AppStyles.outlinedButtonL,
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+  );
+
+  static final WidgetStateProperty<Color?> _pickerForeground = WidgetStateProperty.resolveWith((
+    states,
+  ) {
+    if (states.contains(WidgetState.selected)) return AppColors.neutral0;
+    return states.contains(WidgetState.disabled) ? AppColors.gray : AppColors.neutral20;
+  });
+
+  static final WidgetStateProperty<Color?> _pickerBackground = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? AppColors.orange : null,
   );
 }
