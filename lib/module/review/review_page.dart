@@ -257,9 +257,16 @@ class _SectionsState extends State<_Sections> {
                 child: ListTile(
                   leading: const Icon(Icons.visibility, color: AppColors.orange),
                   title: Text(pack.watchOut),
-                  subtitle: pack.aiWatchOut == null
+                  subtitle: pack.aiWatchOut.isEmpty
                       ? null
-                      : Text('${context.tr(LocaleKeys.aiWatchOut)}: ${pack.aiWatchOut}'),
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: AppDimens.spaceS),
+                            Text(context.tr(LocaleKeys.aiWatchOut)),
+                            for (final risk in pack.aiWatchOut) Text('• $risk'),
+                          ],
+                        ),
                 ),
               ),
             const AiAssistCard(),

@@ -74,7 +74,7 @@ void main() {
     ).generate('C1273');
     final suggestion = AiSuggestion(
       ticketThemes: const ['AI THEME'],
-      watchOut: 'AI WATCH',
+      watchOut: const ['AI WATCH', 'AI SECOND'],
       agenda: const ['AI AGENDA'],
       model: 'm',
       inputTokens: 1,
@@ -95,7 +95,8 @@ void main() {
       Audience.customerOptional,
     );
     expect(applied.watchOut, pack.watchOut);
-    expect(applied.aiWatchOut, 'AI WATCH');
+    expect(applied.aiWatchOut, ['AI WATCH', 'AI SECOND']);
+    expect(ReviewPack.fromJson(applied.toJson()).aiWatchOut, ['AI WATCH', 'AI SECOND']);
     final deck =
         '${customerDeck(
           pack: applied,
@@ -104,5 +105,10 @@ void main() {
           date: DateTime(2026),
         )}';
     expect(deck, isNot(contains('AI ')));
+  });
+
+  test('a watch-out stored as one sentence still loads', () {
+    expect(AiSuggestion.fromJson({'watchOut': 'One sentence.'}).watchOut, ['One sentence.']);
+    expect(AiSuggestion.fromJson({}).watchOut, isEmpty);
   });
 }

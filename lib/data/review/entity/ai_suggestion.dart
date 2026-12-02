@@ -1,3 +1,5 @@
+import 'review_pack.dart';
+
 /// One answer from Claude, kept with the review so usage and cost can be reported.
 class AiSuggestion {
   const AiSuggestion({
@@ -15,7 +17,7 @@ class AiSuggestion {
     List<String> strings(String key) => [for (final s in json[key] as List<dynamic>? ?? []) '$s'];
     return AiSuggestion(
       ticketThemes: strings('ticketThemes'),
-      watchOut: json['watchOut'] as String? ?? '',
+      watchOut: stringList(json['watchOut']),
       agenda: strings('agenda'),
       model: json['model'] as String? ?? '',
       inputTokens: (json['inputTokens'] as num?)?.toInt() ?? 0,
@@ -26,7 +28,7 @@ class AiSuggestion {
   }
 
   final List<String> ticketThemes;
-  final String watchOut;
+  final List<String> watchOut;
   final List<String> agenda;
   final String model;
   final int inputTokens;

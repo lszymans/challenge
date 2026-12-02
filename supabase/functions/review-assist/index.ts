@@ -87,12 +87,25 @@ amounts of money. The customer is identified by an ID.
 Write:
 - ticketThemes: up to 4 short statements about what support contact has been about, using only the
   categories, counts, priorities, dates and signals given. You have not read any ticket, so never
-  describe a specific problem, cause or quote. With no tickets, return an empty list.
-- watchOut: one sentence for the Account Manager only, naming the most important risks in the data.
-  Overdue invoices are unconfirmed records: say "confirm with Finance". Signals come from keyword
-  matching, so say they need checking. With no risks, say nothing is flagged in the data.
+  describe a specific problem, cause or quote. With no tickets, return an empty list. A median
+  first response of 0 hours only means replies came before business hours began: leave it out.
+- watchOut: a short list for the Account Manager only, of the risks in the data, most urgent
+  first. One risk per entry, at most 15 words each, without numbering or bullet characters.
+  Check each of these and include every one that applies:
+  1. a cancellation, legal, data exposure, chargeback or ownership change signal (they come from
+     keyword matching, so say they need checking);
+  2. pastDueInvoices above 0 (unconfirmed records: say "confirm with Finance");
+  3. a latest NPS score of 6 or lower (state the score);
+  4. missedResponseCommitment above 0 (state the number; the figure is approximate);
+  5. a 1 in csatRatings (state how many 1-star ratings there are);
+  6. falling active users, or active users well below licensed seats;
+  7. a renewal within 90 days of asOf.
+  Mention Finance, invoices or payments only if pastDueInvoices or possibleUnappliedPayments is
+  above 0. If none of these applies, return one entry saying nothing is flagged in the data.
 - agenda: 4 to 6 agenda items the customer will see. Keep them constructive and never mention
-  risks, invoices, payments owed, churn, NPS scores or internal signals.
+  risks, invoices, payments owed, churn, NPS scores, internal signals, response times or response
+  commitments or satisfaction ratings. In "features", true means the customer already uses it: only suggest trying a
+  feature whose value is false. If all are true, do not suggest new features.
 
 Do not invent facts or figures. Do not include the customer ID in the text.`;
 
@@ -100,7 +113,7 @@ const schema = {
   type: 'object',
   properties: {
     ticketThemes: { type: 'array', items: { type: 'string' } },
-    watchOut: { type: 'string' },
+    watchOut: { type: 'array', items: { type: 'string' } },
     agenda: { type: 'array', items: { type: 'string' } },
   },
   required: ['ticketThemes', 'watchOut', 'agenda'],

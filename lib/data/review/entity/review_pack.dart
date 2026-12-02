@@ -45,6 +45,13 @@ enum Audience {
 /// The two documents produced from one pack.
 enum ReviewOutput { brief, deck }
 
+/// Claude's "watch out for" was one sentence before it became a list; stored data may be either.
+List<String> stringList(Object? json) => switch (json) {
+  final List<dynamic> list => [for (final s in list) '$s'],
+  final String text when text.isNotEmpty => [text],
+  _ => const [],
+};
+
 /// The record behind a statement, so the AM can check it instead of trusting the draft.
 class EvidenceRef {
   const EvidenceRef({required this.source, required this.recordId, required this.summary});
@@ -204,7 +211,7 @@ class ReviewPack {
     required this.sections,
     this.usageSeries = const [],
     this.watchOut = '',
-    this.aiWatchOut,
+    this.aiWatchOut = const [],
     this.version = currentVersion,
   });
 
@@ -223,7 +230,7 @@ class ReviewPack {
         UsagePoint.fromJson(p as Map<String, dynamic>),
     ],
     watchOut: json['watch_out'] as String? ?? '',
-    aiWatchOut: json['ai_watch_out'] as String?,
+    aiWatchOut: stringList(json['ai_watch_out']),
     version: (json['version'] as num?)?.toInt() ?? 1,
   );
 
@@ -241,13 +248,13 @@ class ReviewPack {
   /// The risk in one line, for the AM only.
   final String watchOut;
 
-  /// Claude's wording, shown next to (never instead of) the rule-based line.
-  final String? aiWatchOut;
+  /// Claude's list of risks, shown next to (never instead of) the rule-based line.
+  final List<String> aiWatchOut;
   final int version;
 
   bool get isOutdated => version < currentVersion;
 
-  ReviewPack copyWith({List<ReviewSection>? sections, String? aiWatchOut}) => ReviewPack(
+  ReviewPack copyWith({List<ReviewSection>? sections, List<String>? aiWatchOut}) => ReviewPack(
     customerId: customerId,
     customerName: customerName,
     exportId: exportId,

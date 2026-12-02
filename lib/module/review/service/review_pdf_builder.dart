@@ -102,14 +102,15 @@ class ReviewPdfBuilder implements IReviewPdfBuilder {
                 style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
               ),
             ),
-            if (pack.aiWatchOut case final ai?)
-              pw.Padding(
-                padding: const pw.EdgeInsets.only(top: 4),
-                child: pw.Text(
-                  printable('AI draft (Claude, from anonymised data): $ai'),
-                  style: const pw.TextStyle(fontSize: 10),
-                ),
+            if (pack.aiWatchOut.isNotEmpty) ...[
+              pw.SizedBox(height: 6),
+              pw.Text(
+                'AI draft (Claude, from anonymised data):',
+                style: const pw.TextStyle(fontSize: 10),
               ),
+              for (final risk in pack.aiWatchOut)
+                pw.Bullet(text: printable(risk), style: const pw.TextStyle(fontSize: 10)),
+            ],
             pw.SizedBox(height: 12),
             for (final section in content) ...[
               pw.Header(level: 1, text: briefSectionTitle(section.kind)),

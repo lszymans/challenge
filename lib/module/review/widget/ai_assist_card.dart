@@ -58,11 +58,7 @@ class AiAssistCard extends StatelessWidget {
                   ),
                 if (asking) const LinearProgressIndicator(),
                 if (suggestion != null) ...[
-                  part(
-                    AiPart.watchOut,
-                    context.tr(LocaleKeys.aiWatchOut),
-                    [suggestion.watchOut],
-                  ),
+                  part(AiPart.watchOut, context.tr(LocaleKeys.aiWatchOut), suggestion.watchOut),
                   part(
                     AiPart.ticketThemes,
                     context.tr(LocaleKeys.aiThemes),
