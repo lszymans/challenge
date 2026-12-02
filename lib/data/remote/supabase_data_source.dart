@@ -55,6 +55,14 @@ class SupabaseDataSource {
         );
   }
 
+  /// Calls an Edge Function that answers with a binary file.
+  Future<Uint8List> invokeForBytes(String function, Map<String, dynamic> body) async {
+    final response = await _client.functions.invoke(function, body: body);
+    final data = response.data;
+    if (data is! Uint8List) throw StateError('$function did not return a file.');
+    return data;
+  }
+
   Future<Uint8List> downloadFile(String bucket, String path) =>
       _client.storage.from(bucket).download(path);
 

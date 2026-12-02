@@ -6,6 +6,7 @@ import 'package:challenge/data/dataset/export_repository.dart';
 import 'package:challenge/data/remote/supabase_data_source.dart';
 import 'package:challenge/data/review/entity/business_review.dart';
 import 'package:challenge/data/review/review_repository.dart';
+import 'package:challenge/module/review/service/deck_builder.dart';
 import 'package:challenge/module/review/service/review_generator.dart';
 import 'package:challenge/module/review/service/review_pdf_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,25 +90,34 @@ void main() {
     final saved = await reviews.saveDraft(id: draft.id, decisions: decisions, amNotes: 'Checked');
     expect(saved.amNotes, 'Checked');
 
-    final pdf = await ReviewPdfBuilder().build(
+    final brief = await ReviewPdfBuilder().build(
+      pack: draft.pack,
+      decisions: decisions,
+      amNotes: 'Checked',
+      accountManager: draft.accountManager,
+      approvedAt: DateTime(2026, 11, 2, 10, 20),
+    );
+    final deck = await DeckBuilder(remote).build(
       pack: draft.pack,
       decisions: decisions,
       accountManager: draft.accountManager,
       approvedAt: DateTime(2026, 11, 2, 10, 20),
     );
+    expect(String.fromCharCodes(deck.take(2)), 'PK');
     final approved = await reviews.approve(
       review: saved,
       decisions: decisions,
       amNotes: 'Checked',
-      pdfBytes: pdf,
+      briefBytes: brief,
+      deckBytes: deck,
       approvedBy: draft.accountManager,
       approvedAt: DateTime(2026, 11, 2, 10, 20),
     );
     expect(approved.status, ReviewStatus.approved);
     expect(approved.reviewDuration, const Duration(minutes: 20));
 
-    final downloaded = await reviews.downloadPdf(approved.pdfPath!);
-    expect(downloaded, pdf);
+    expect(await reviews.downloadFile(approved.briefPath!), brief);
+    expect(await reviews.downloadFile(approved.deckPath!), deck);
 
     final latest = await reviews.latestByCustomer();
     expect(latest['C1159']!.status, ReviewStatus.approved);

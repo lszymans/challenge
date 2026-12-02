@@ -11,6 +11,7 @@ import '../../../data/file/file_service.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../../../data/review/entity/review_pack.dart';
 import '../../../data/review/review_repository.dart';
+import '../service/deck_builder.dart';
 import '../service/review_generator.dart';
 import '../service/review_pdf_builder.dart';
 
@@ -25,6 +26,7 @@ class ReviewVm extends ViewModel {
     this._auth,
     this._fileService,
     this._pdfBuilder,
+    this._deckBuilder,
     this._clock,
   );
 
@@ -34,6 +36,7 @@ class ReviewVm extends ViewModel {
   final IAuthRepository _auth;
   final IFileService _fileService;
   final IReviewPdfBuilder _pdfBuilder;
+  final IDeckBuilder _deckBuilder;
   final IClock _clock;
 
   static const _autosaveDelay = Duration(milliseconds: 800);
@@ -100,6 +103,7 @@ class ReviewVm extends ViewModel {
     () =>
         _review.value != null &&
         !isApproved.value &&
+        !(pack.value?.isOutdated ?? true) &&
         !_isApproving.value &&
         pendingChecks.value.isEmpty,
   );
@@ -160,6 +164,18 @@ class ReviewVm extends ViewModel {
   void setAcknowledged(ReviewItem item, {required bool acknowledged}) =>
       _updateDecision(item, decisionFor(item).copyWith(acknowledged: acknowledged));
 
+  bool isSectionOn(ReviewOutput output, ReviewSectionKind kind) =>
+      isSectionIncluded(_decisions.value, output, kind);
+
+  void setSectionIncluded(ReviewOutput output, ReviewSectionKind kind, {required bool included}) {
+    if (isApproved.value) return;
+    _decisions.value = {
+      ..._decisions.value,
+      sectionDecisionKey(output, kind): ItemDecision(included: included),
+    };
+    _scheduleAutosave();
+  }
+
   void setEditedText(ReviewItem item, String text) =>
       _updateDecision(item, decisionFor(item).copyWith(editedText: text));
 
@@ -176,7 +192,14 @@ class ReviewVm extends ViewModel {
     try {
       final approvedBy = _auth.currentUser!.fullName;
       final approvedAt = _clock.now();
-      final pdf = await _pdfBuilder.build(
+      final brief = await _pdfBuilder.build(
+        pack: review.pack,
+        decisions: _decisions.value,
+        amNotes: _amNotes.value,
+        accountManager: approvedBy,
+        approvedAt: approvedAt,
+      );
+      final deck = await _deckBuilder.build(
         pack: review.pack,
         decisions: _decisions.value,
         accountManager: approvedBy,
@@ -186,14 +209,16 @@ class ReviewVm extends ViewModel {
         review: review,
         decisions: _decisions.value,
         amNotes: _amNotes.value,
-        pdfBytes: pdf,
+        briefBytes: brief,
+        deckBytes: deck,
         approvedBy: approvedBy,
         approvedAt: approvedAt,
       );
       _review.value = approved;
       _history.value = [approved, ..._history.value.where((r) => r.id != approved.id)];
       approvedEvent.emit(approved.reviewDuration ?? Duration.zero);
-      await _fileService.download(pdf, approved.pdfFileName);
+      await _fileService.download(brief, approved.brief!.fileName);
+      await _fileService.download(deck, approved.deck!.fileName);
     } catch (e) {
       saveErrorEvent.emit('$e');
     } finally {
@@ -201,12 +226,10 @@ class ReviewVm extends ViewModel {
     }
   });
 
-  void downloadPdf(BusinessReview review) => launch(() async {
-    final path = review.pdfPath;
-    if (path == null) return;
+  void download(ReviewFile file) => launch(() async {
     try {
-      final bytes = await _reviewRepository.downloadPdf(path);
-      await _fileService.download(bytes, review.pdfFileName);
+      final bytes = await _reviewRepository.downloadFile(file.path);
+      await _fileService.download(bytes, file.fileName);
     } catch (e) {
       saveErrorEvent.emit('$e');
     }

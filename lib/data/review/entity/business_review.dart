@@ -13,8 +13,9 @@ class ItemDecision {
   );
 
   factory ItemDecision.initial(ReviewItem item) =>
-      ItemDecision(included: item.customerFacingByDefault);
+      ItemDecision(included: item.audience == Audience.customerDefault);
 
+  /// Whether the item goes into the customer deck. Ignored for internal items.
   final bool included;
   final String? editedText;
 
@@ -34,6 +35,19 @@ class ItemDecision {
   };
 }
 
+/// Section on/off per output is stored next to the item decisions under this key.
+String sectionDecisionKey(ReviewOutput output, ReviewSectionKind kind) =>
+    'section.${output.name}.${kind.name}';
+
+bool isSectionIncluded(
+  Map<String, ItemDecision> decisions,
+  ReviewOutput output,
+  ReviewSectionKind kind,
+) => decisions[sectionDecisionKey(output, kind)]?.included ?? true;
+
+/// A downloadable file of an approved review.
+typedef ReviewFile = ({String path, String fileName});
+
 /// A row in `business_reviews`.
 class BusinessReview {
   const BusinessReview({
@@ -51,6 +65,8 @@ class BusinessReview {
     required this.approvedBy,
     required this.pdfPath,
     required this.createdAt,
+    this.briefPath,
+    this.deckPath,
   });
 
   factory BusinessReview.fromJson(Map<String, dynamic> json) {
@@ -73,6 +89,8 @@ class BusinessReview {
       approvedAt: time('approved_at'),
       approvedBy: json['approved_by'] as String?,
       pdfPath: json['pdf_path'] as String?,
+      briefPath: json['brief_path'] as String?,
+      deckPath: json['deck_path'] as String?,
       createdAt: time('created_at') ?? DateTime.now(),
     );
   }
@@ -89,7 +107,11 @@ class BusinessReview {
   final DateTime openedAt;
   final DateTime? approvedAt;
   final String? approvedBy;
+
+  /// The single PDF of reviews approved before the brief/deck split.
   final String? pdfPath;
+  final String? briefPath;
+  final String? deckPath;
   final DateTime createdAt;
 
   /// Time from opening the generated pack to approving it (the COO's timing test).
@@ -97,9 +119,16 @@ class BusinessReview {
 
   ItemDecision decisionFor(ReviewItem item) => decisions[item.id] ?? ItemDecision.initial(item);
 
-  String get pdfFileName {
+  ReviewFile? get brief => _file(briefPath, 'Internal_brief', 'pdf');
+
+  ReviewFile? get deck => _file(deckPath, 'Business_review', 'pptx');
+
+  ReviewFile? get legacyPdf => _file(pdfPath, 'Business_review', 'pdf');
+
+  ReviewFile? _file(String? path, String prefix, String extension) {
+    if (path == null) return null;
     final date = (approvedAt ?? createdAt).toIso8601String().substring(0, 10);
     final name = customerName.replaceAll(RegExp('[^A-Za-z0-9]+'), '_');
-    return 'Business_review_${name}_$date.pdf';
+    return (path: path, fileName: '${prefix}_${name}_$date.$extension');
   }
 }

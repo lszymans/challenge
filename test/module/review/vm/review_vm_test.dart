@@ -5,6 +5,7 @@ import 'package:challenge/data/file/file_service.dart';
 import 'package:challenge/data/review/entity/business_review.dart';
 import 'package:challenge/data/review/entity/review_pack.dart';
 import 'package:challenge/data/review/review_repository.dart';
+import 'package:challenge/module/review/service/deck_builder.dart';
 import 'package:challenge/module/review/service/review_pdf_builder.dart';
 import 'package:challenge/module/review/vm/review_vm.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +21,8 @@ class _MockReviews extends Mock implements IReviewRepository {}
 class _MockAuth extends Mock implements IAuthRepository {}
 
 class _MockFiles extends Mock implements IFileService {}
+
+class _MockDeck extends Mock implements IDeckBuilder {}
 
 class _MockPdf extends Mock implements IReviewPdfBuilder {}
 
@@ -55,6 +58,7 @@ void main() {
   late _MockAuth auth;
   late _MockFiles files;
   late _MockPdf pdf;
+  late _MockDeck deck;
   late _FixedClock clock;
 
   setUpAll(() {
@@ -90,6 +94,7 @@ void main() {
     auth = _MockAuth();
     files = _MockFiles();
     pdf = _MockPdf();
+    deck = _MockDeck();
     clock = _FixedClock(DateTime(2026, 11, 2, 10));
 
     final fixtures = loadFixtures();
@@ -115,7 +120,7 @@ void main() {
     );
   });
 
-  ReviewVm createVm() => ReviewVm('C1273', exports, reviews, auth, files, pdf, clock);
+  ReviewVm createVm() => ReviewVm('C1273', exports, reviews, auth, files, pdf, deck, clock);
 
   Future<ReviewVm> readyVm() async {
     final vm = createVm()..load();
@@ -166,6 +171,15 @@ void main() {
       () => pdf.build(
         pack: any(named: 'pack'),
         decisions: any(named: 'decisions'),
+        amNotes: any(named: 'amNotes'),
+        accountManager: any(named: 'accountManager'),
+        approvedAt: any(named: 'approvedAt'),
+      ),
+    ).thenAnswer((_) async => bytes);
+    when(
+      () => deck.build(
+        pack: any(named: 'pack'),
+        decisions: any(named: 'decisions'),
         accountManager: any(named: 'accountManager'),
         approvedAt: any(named: 'approvedAt'),
       ),
@@ -175,7 +189,8 @@ void main() {
         review: any(named: 'review'),
         decisions: any(named: 'decisions'),
         amNotes: any(named: 'amNotes'),
-        pdfBytes: any(named: 'pdfBytes'),
+        briefBytes: any(named: 'briefBytes'),
+        deckBytes: any(named: 'deckBytes'),
         approvedBy: any(named: 'approvedBy'),
         approvedAt: any(named: 'approvedAt'),
       ),
@@ -194,7 +209,9 @@ void main() {
         openedAt: review.openedAt,
         approvedAt: inv.namedArguments[#approvedAt] as DateTime,
         approvedBy: inv.namedArguments[#approvedBy] as String,
-        pdfPath: 'rev-1.pdf',
+        pdfPath: null,
+        briefPath: 'rev-1/brief.pdf',
+        deckPath: 'rev-1/deck.pptx',
         createdAt: review.createdAt,
       );
     });
@@ -208,11 +225,13 @@ void main() {
     expect(vm.isApproved.value, isTrue);
     expect(reported, const Duration(minutes: 18));
     verify(() => files.download(bytes, any(that: endsWith('.pdf')))).called(1);
+    verify(() => files.download(bytes, any(that: endsWith('.pptx')))).called(1);
     final decisions =
         verify(
               () => pdf.build(
                 pack: any(named: 'pack'),
                 decisions: captureAny(named: 'decisions'),
+                amNotes: any(named: 'amNotes'),
                 accountManager: 'Maria Yardley',
                 approvedAt: any(named: 'approvedAt'),
               ),

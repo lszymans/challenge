@@ -10,6 +10,7 @@ class ReviewItemTile extends StatelessWidget {
     required this.item,
     required this.decision,
     required this.readOnly,
+    required this.output,
     required this.onIncludedChanged,
     required this.onAcknowledgedChanged,
     required this.onEdit,
@@ -18,6 +19,9 @@ class ReviewItemTile extends StatelessWidget {
   final ReviewItem item;
   final ItemDecision decision;
   final bool readOnly;
+
+  /// The deck view offers "include"; the brief view offers the evidence check.
+  final ReviewOutput output;
   final ValueChanged<bool> onIncludedChanged;
   final ValueChanged<bool> onAcknowledgedChanged;
   final VoidCallback onEdit;
@@ -76,12 +80,13 @@ class ReviewItemTile extends StatelessWidget {
               spacing: AppDimens.spaceM,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _LabeledSwitch(
-                  label: context.tr(LocaleKeys.reviewIncluded),
-                  value: decision.included,
-                  onChanged: readOnly ? null : onIncludedChanged,
-                ),
-                if (item.requiresExplicitApproval)
+                if (output == ReviewOutput.deck)
+                  _LabeledSwitch(
+                    label: context.tr(LocaleKeys.reviewIncluded),
+                    value: decision.included,
+                    onChanged: readOnly ? null : onIncludedChanged,
+                  ),
+                if (output == ReviewOutput.brief && item.requiresExplicitApproval)
                   Tooltip(
                     message: context.tr(LocaleKeys.reviewCheckTooltip),
                     child: Row(

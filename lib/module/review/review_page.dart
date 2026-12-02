@@ -9,9 +9,11 @@ import '../../common/vm/base/base.dart';
 import '../../common/widget/data_status/data_status_banner.dart';
 import '../../common/widget/dialog/confirm_delete_draft.dart';
 import '../../common/widget/layout/responsive_widget_builder.dart';
+import '../../common/widget/review_downloads.dart';
 import '../../common/widget/snack_bar/app_snack_bar.dart';
 import '../../data/review/entity/business_review.dart';
 import '../../data/review/entity/review_pack.dart';
+import 'service/review_content.dart';
 import 'vm/review_vm.dart';
 import 'widget/review_item_tile.dart';
 import 'widget/section_title.dart';
@@ -202,14 +204,22 @@ class _ReviewBody extends StatelessWidget {
   }
 }
 
-class _Sections extends StatelessWidget {
+class _Sections extends StatefulWidget {
   const _Sections({this.footer});
 
   final Widget? footer;
 
   @override
+  State<_Sections> createState() => _SectionsState();
+}
+
+class _SectionsState extends State<_Sections> {
+  ReviewOutput _output = ReviewOutput.brief;
+
+  @override
   Widget build(BuildContext context) {
     final vm = context.read<ReviewVm>();
+    final footer = widget.footer;
     return SignalBuilder(
       builder: (context) {
         final pack = vm.pack.value;
@@ -224,20 +234,75 @@ class _Sections extends StatelessWidget {
               ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (pack.isOutdated)
+              Text(
+                context.tr(LocaleKeys.reviewOutdated),
+                style: const TextStyle(color: AppColors.secondary),
+              ),
+            if (pack.watchOut.isNotEmpty)
+              Card(
+                color: AppColors.inputFill,
+                child: ListTile(
+                  leading: const Icon(Icons.visibility, color: AppColors.orange),
+                  title: Text(pack.watchOut),
+                ),
+              ),
+            const SizedBox(height: AppDimens.spaceS),
+            SegmentedButton<ReviewOutput>(
+              segments: [
+                ButtonSegment(
+                  value: ReviewOutput.brief,
+                  label: Text(context.tr(LocaleKeys.outputBrief)),
+                ),
+                ButtonSegment(
+                  value: ReviewOutput.deck,
+                  label: Text(context.tr(LocaleKeys.outputDeck)),
+                ),
+              ],
+              selected: {_output},
+              style: SegmentedButton.styleFrom(
+                foregroundColor: AppColors.neutral20,
+                selectedForegroundColor: AppColors.neutral0,
+                selectedBackgroundColor: AppColors.orange,
+              ),
+              onSelectionChanged: (value) => setState(() => _output = value.first),
+            ),
             for (final section in pack.sections)
-              _SectionCard(section: section, usage: pack.usageSeries),
+              if (_visibleItems(section).isNotEmpty)
+                _SectionCard(
+                  key: ValueKey('${_output.name}.${section.kind.name}'),
+                  section: section,
+                  items: _visibleItems(section),
+                  output: _output,
+                  usage: pack.usageSeries,
+                ),
             ?footer,
           ],
         );
       },
     );
   }
+
+  /// Internal items do not exist in the deck view, so they cannot be switched into it.
+  List<ReviewItem> _visibleItems(ReviewSection section) {
+    if (_output == ReviewOutput.brief) return section.items;
+    if (!deckSections.containsKey(section.kind)) return const [];
+    return section.items.where((i) => i.audience != Audience.internalOnly).toList();
+  }
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.section, required this.usage});
+  const _SectionCard({
+    super.key,
+    required this.section,
+    required this.items,
+    required this.output,
+    required this.usage,
+  });
 
   final ReviewSection section;
+  final List<ReviewItem> items;
+  final ReviewOutput output;
   final List<UsagePoint> usage;
 
   @override
@@ -256,6 +321,17 @@ class _SectionCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(sectionTitle(context, section.kind), style: textTheme.titleMedium),
+                ),
+                SignalBuilder(
+                  builder: (context) => Tooltip(
+                    message: context.tr(LocaleKeys.reviewSectionIncluded),
+                    child: Switch(
+                      value: vm.isSectionOn(output, section.kind),
+                      onChanged: vm.isApproved.value
+                          ? null
+                          : (value) => vm.setSectionIncluded(output, section.kind, included: value),
+                    ),
+                  ),
                 ),
                 if (section.isStale)
                   Chip(
@@ -289,8 +365,9 @@ class _SectionCard extends StatelessWidget {
                 vm.decisions.value;
                 return Column(
                   children: [
-                    for (final item in section.items)
+                    for (final item in items)
                       ReviewItemTile(
+                        output: output,
                         item: item,
                         decision: vm.decisionFor(item),
                         readOnly: readOnly,
@@ -435,13 +512,9 @@ class _ApprovalPanel extends StatelessWidget {
                 ),
               ),
             ],
-            if (approved && review.pdfPath != null) ...[
+            if (approved) ...[
               const SizedBox(height: AppDimens.spaceS),
-              OutlinedButton.icon(
-                onPressed: () => vm.downloadPdf(review),
-                icon: const Icon(Icons.picture_as_pdf),
-                label: Text(context.tr(LocaleKeys.downloadPdf)),
-              ),
+              ReviewDownloads(review: review, onDownload: vm.download),
             ],
             const SizedBox(height: AppDimens.spaceS),
             TextButton.icon(
@@ -531,13 +604,7 @@ class _HistoryTile extends StatelessWidget {
                 if (await confirmDeleteDraft(context)) vm.deleteDraft(review);
               },
             )
-          : review.pdfPath == null
-          ? null
-          : IconButton(
-              tooltip: context.tr(LocaleKeys.downloadPdf),
-              icon: const Icon(Icons.picture_as_pdf),
-              onPressed: () => vm.downloadPdf(review),
-            ),
+          : ReviewDownloads(review: review, onDownload: vm.download),
     );
   }
 }

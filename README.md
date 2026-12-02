@@ -11,12 +11,24 @@ How it works:
    `data_exports`) and shared by every AM.
 2. **Reviews tab**: after signing in, the AM sees their own customers, Enterprise first. **All
    accounts** shows everyone's, to cover for a colleague.
-3. **Review page**: a rule-based draft is created (no AI, nothing leaves Ledgerline) and
-   saved as a draft in `business_reviews`. Every statement links to the records behind it.
-   Billing and sensitive-ticket items are internal by default and must be ticked "I checked
-   the evidence" before approval.
-4. **Approve**: a PDF with only the items the AM kept is stored in the `review-reports` bucket
-   and downloaded. The time from opening the pack to approval is recorded.
+3. **Review page**: a rule-based draft is created (no AI) and saved in `business_reviews`. A
+   "watch out for" line sits at the top. Two views:
+   - **Internal brief**: everything, including billing, tickets, churn signals and data
+     conflicts. Flagged items must be ticked "I checked the evidence".
+   - **Customer deck**: only content that may be shown to the customer. Internal items are not
+     offered there, so they cannot be switched in.
+4. **Approve**: produces the internal brief (PDF) and an editable customer deck (.pptx, upload
+   to Drive to open in Google Slides). Both are stored in `review-reports` and downloaded. The
+   time from opening to approval is recorded.
+
+Goals and actions from the last review are not in any export, so the brief says "None
+recorded"; the AM adds them to the slides if needed. The NPS export has scores only, no
+comments.
+
+The deck is built by the `build-deck` Edge Function (`supabase/functions/`, uses
+`pptxgenjs`). It accepts customer content only, requires a signed-in staff user and calls no
+outside service. `supabase start` serves it locally (restart after adding a function);
+`rebuild-dev.sh` deploys it. The Edge runtime downloads the npm packages on first use.
 
 ## Setup on a fresh clone
 
@@ -58,7 +70,7 @@ New, empty remote development project:
 
 ```bash
 supabase link --project-ref <ref>
-./supabase/rebuild-dev.sh   # pushes migrations + seed, deploys Edge Functions (none yet)
+./supabase/rebuild-dev.sh   # pushes migrations + seed, deploys Edge Functions (`build-deck`)
 ```
 
 `rebuild-dev.sh` never resets a database. If the linked project already has migrations, it

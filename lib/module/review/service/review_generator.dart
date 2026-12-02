@@ -90,10 +90,17 @@ class ReviewGenerator {
       exportId: export.id,
       exportDate: export.exportDate,
       generatedAt: _now,
-      sections: [sections[0], winsConcerns, ...sections.skip(1), dataIssues, agenda],
+      sections: [sections[0], winsConcerns, _lastReview(), ...sections.skip(1), dataIssues, agenda],
+      watchOut: _watchOut(ctx),
       usageSeries: [
         for (final u in ctx.usage)
-          UsagePoint(month: u.month, utilisation: u.utilisation, logins: u.logins),
+          UsagePoint(
+            month: u.month,
+            utilisation: u.utilisation,
+            logins: u.logins,
+            invoicesSent: u.invoicesSent,
+            paymentsCollected: u.paymentsCollectedUsd,
+          ),
       ],
     );
   }
@@ -107,9 +114,14 @@ class ReviewGenerator {
     final items = <ReviewItem>[
       ReviewItem(
         id: 'snapshot.plan',
-        text:
-            '${c.planLabel} plan, ${c.currentSeats} seats, annual contract value '
-            '${_usd.format(c.currentArr)}, billed ${c.billingFrequency} by ${c.paymentMethod}.',
+        text: '${c.planLabel} plan, ${c.currentSeats} seats, ${c.billingFrequency} billing.',
+        audience: Audience.customerDefault,
+        tone: ItemTone.neutral,
+        evidence: [_customerEvidence(c)],
+      ),
+      ReviewItem(
+        id: 'snapshot.value',
+        text: 'Annual contract value ${_usd.format(c.currentArr)}, paid by ${c.paymentMethod}.',
         tone: ItemTone.neutral,
         evidence: [_customerEvidence(c)],
       ),
@@ -119,6 +131,7 @@ class ReviewGenerator {
           text:
               'Customer since ${_date.format(c.signupDate!)}'
               '${c.accountingIntegration == 'none' ? '' : ', connected to ${c.accountingIntegration}'}.',
+          audience: Audience.customerDefault,
           tone: ItemTone.neutral,
           evidence: [_customerEvidence(c)],
         ),
@@ -126,13 +139,12 @@ class ReviewGenerator {
         ReviewItem(
           id: 'snapshot.renewal',
           text: ctx.daysToRenewal! >= 0
-              ? 'Current term renews on ${_date.format(c.renewalDate!)} '
-                    '(${ctx.daysToRenewal} days from today).'
+              ? 'Current term renews on ${_date.format(c.renewalDate!)}.'
               : 'Renewal date ${_date.format(c.renewalDate!)} has passed; check the renewal '
                     'status in HubSpot.',
           tone: ItemTone.neutral,
           evidence: [_customerEvidence(c)],
-          customerFacingByDefault: ctx.daysToRenewal! >= 0,
+          audience: ctx.daysToRenewal! >= 0 ? Audience.customerDefault : Audience.internalOnly,
         ),
       if (ctx.contracts.isNotEmpty)
         ReviewItem(
@@ -151,7 +163,6 @@ class ReviewGenerator {
                     ' + fee ${_usd.format(t.platformFee)} = ${_usd.format(t.arr)}',
               ),
           ],
-          customerFacingByDefault: false,
         ),
       if (ctx.activeContacts.isNotEmpty)
         ReviewItem(
@@ -161,14 +172,12 @@ class ReviewGenerator {
                   '(${p.role})').join('; ')}.',
           tone: ItemTone.neutral,
           evidence: [for (final p in ctx.activeContacts) _contactEvidence(p)],
-          customerFacingByDefault: false,
         )
       else
         const ReviewItem(
           id: 'snapshot.noContacts',
           text: 'No active contacts on record. Find the right attendees before sending anything.',
           tone: ItemTone.caution,
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       // Only Enterprise has a named AM and sponsor; most smaller accounts list none.
@@ -177,7 +186,6 @@ class ReviewGenerator {
           id: 'snapshot.noSponsor',
           text: 'No active executive sponsor on record.',
           tone: ItemTone.concern,
-          customerFacingByDefault: false,
         ),
       for (final p in ctx.contacts.where((p) => !p.isActive))
         ReviewItem(
@@ -187,7 +195,6 @@ class ReviewGenerator {
               'Do not send the review pack to them.',
           tone: ItemTone.caution,
           evidence: [_contactEvidence(p)],
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
     ];
@@ -196,6 +203,43 @@ class ReviewGenerator {
       items: items,
       unavailableSources: _missing([DataSource.contracts, DataSource.contacts]),
     );
+  }
+
+  /// No export holds goals or actions from earlier reviews: they live in HubSpot notes, Gong
+  /// and the AM's head, so the AM adds them to the slides.
+  ReviewSection _lastReview() => const ReviewSection(
+    kind: ReviewSectionKind.lastReview,
+    items: [
+      ReviewItem(
+        id: 'lastReview.none',
+        text:
+            'None recorded. Goals and agreed actions from the last review are not in the data '
+            'exports: check HubSpot notes and Gong, and add them to the slides if needed.',
+        tone: ItemTone.neutral,
+      ),
+    ],
+  );
+
+  /// At most three reasons, most urgent first.
+  String _watchOut(_Context ctx) {
+    bool has(Set<SensitiveSignal> signals) =>
+        ctx.sensitiveTickets.any((f) => f.signals.any(signals.contains));
+    final nps = dataset.npsOf(ctx.customer.id);
+    final change = ctx.utilisationChangePp;
+    final days = ctx.daysToRenewal;
+    final reasons = [
+      if (has({SensitiveSignal.cancellation, SensitiveSignal.legal, SensitiveSignal.dataExposure}))
+        'a ticket mentions cancellation, legal action or data exposure',
+      if (has({SensitiveSignal.ownershipChange})) 'a ticket mentions an ownership change',
+      if (ctx.invoices.any((i) => i.isUnpaid && ctx.isPastDue(i)))
+        'invoice overdue per records (confirm with Finance)',
+      if (nps.isNotEmpty && nps.last.score <= 6) 'latest NPS ${nps.last.score}',
+      if (change != null && change <= -utilisationChangePp)
+        'seat utilisation down ${change.abs().round()} points',
+      if (days != null && days >= 0 && days <= renewalWindowDays) 'renewal in $days days',
+    ].take(3);
+    if (reasons.isEmpty) return 'Nothing flagged in the data.';
+    return 'Watch out for: ${reasons.join('; ')}.';
   }
 
   ReviewSection _valueDelivered(_Context ctx) {
@@ -211,6 +255,7 @@ class ReviewGenerator {
               'From ${_monthYear.format(last12.first.month)} to '
               '${_monthYear.format(last12.last.month)} your team sent $invoices invoices and '
               'collected ${_usd.format(collected)} through Ledgerline.',
+          audience: Audience.customerDefault,
           tone: ItemTone.win,
           evidence: [_usageEvidence(last12.first), _usageEvidence(last12.last)],
         ),
@@ -234,7 +279,7 @@ class ReviewGenerator {
                   ? ItemTone.win
                   : (change <= -0.1 ? ItemTone.concern : ItemTone.neutral),
               evidence: [_usageEvidence(prior.first), _usageEvidence(recent.last)],
-              customerFacingByDefault: change > -0.1,
+              audience: change > -0.1 ? Audience.customerDefault : Audience.internalOnly,
             ),
           );
         }
@@ -262,6 +307,7 @@ class ReviewGenerator {
               'In ${_monthYear.format(latest.month)}, ${latest.activeUsers} of '
               '${latest.seatsLicensed} licensed seats were active '
               '(${_pct.format(latest.utilisation)}), with ${latest.logins} logins.',
+          audience: Audience.customerDefault,
           tone: ItemTone.neutral,
           evidence: [_usageEvidence(latest)],
         ),
@@ -286,7 +332,7 @@ class ReviewGenerator {
                 }} from ${_pct.format(prior)} in the 6 months before.',
             tone: tone,
             evidence: [_usageEvidence(ctx.monthsBefore(6, 6).first), _usageEvidence(latest)],
-            customerFacingByDefault: tone != ItemTone.concern,
+            audience: tone == ItemTone.concern ? Audience.internalOnly : Audience.customerDefault,
           ),
         );
       }
@@ -302,7 +348,30 @@ class ReviewGenerator {
           ReviewItem(
             id: 'usage.features',
             text: 'Features in use: ${used.join(', ')}.',
+            audience: Audience.customerDefault,
             tone: ItemTone.win,
+            evidence: [_usageEvidence(latest)],
+          ),
+        );
+      }
+    }
+    final plan = ctx.customer.plan;
+    if (latest != null && plan != null) {
+      final plays = [
+        if (plan.includesRetainers && !latest.usesRetainers) 'retainers',
+        if (plan.includesMilestones && !latest.usesMilestones) 'milestone billing',
+        if (!latest.usesClientPortal) 'the client portal',
+        if (latest.accountingIntegration == 'none') 'a QuickBooks Online or Xero integration',
+      ];
+      if (plays.isNotEmpty) {
+        items.add(
+          ReviewItem(
+            id: 'usage.unused',
+            text:
+                'Included in your plan but not yet in use: ${plays.join(', ')}. We can help you '
+                'set these up.',
+            audience: Audience.customerDefault,
+            tone: ItemTone.neutral,
             evidence: [_usageEvidence(latest)],
           ),
         );
@@ -328,6 +397,7 @@ class ReviewGenerator {
         ReviewItem(
           id: 'support.none',
           text: 'No support tickets${range == null ? '' : ' between $range'}.',
+          audience: Audience.customerDefault,
           tone: ItemTone.neutral,
         ),
       );
@@ -341,13 +411,27 @@ class ReviewGenerator {
         ReviewItem(
           id: 'support.summary',
           text:
-              'We handled ${tickets.length} support requests${range == null ? '' : ' between '
-                        '$range'}${median == null ? '' : ', with a median first response of '
-                        '${median.toStringAsFixed(1)} business hours'}.',
+              'We handled ${tickets.length} support requests'
+              '${range == null ? '' : ' between $range'}.',
+          audience: Audience.customerDefault,
           tone: ItemTone.neutral,
           evidence: [for (final t in tickets) _ticketEvidence(t)],
         ),
       );
+      if (median != null) {
+        items.add(
+          ReviewItem(
+            id: 'support.response',
+            text: 'Median first response: ${median.toStringAsFixed(1)} business hours.',
+            // The AM decides whether to show response times when we missed the commitment.
+            audience: _missedSla(ctx).isEmpty
+                ? Audience.customerDefault
+                : Audience.customerOptional,
+            tone: ItemTone.neutral,
+            evidence: [for (final t in tickets) _ticketEvidence(t)],
+          ),
+        );
+      }
 
       final byCategory = <String, int>{};
       for (final t in tickets) {
@@ -365,30 +449,21 @@ class ReviewGenerator {
                         '(${csat.length} of ${tickets.length} rated).'}',
           tone: ItemTone.neutral,
           evidence: [for (final t in tickets) _ticketEvidence(t)],
-          customerFacingByDefault: false,
         ),
       );
 
-      if (ctx.customer.plan == Plan.enterprise) {
-        final missed = [
-          for (final t in tickets)
-            if (t.firstResponseAt != null &&
-                businessHoursBetween(t.createdAt, t.firstResponseAt!) > slaFirstResponseHours)
-              t,
-        ];
-        if (missed.isNotEmpty) {
-          items.add(
-            ReviewItem(
-              id: 'support.sla',
-              text:
-                  'First response took longer than the 1 business hour Enterprise commitment '
-                  'on ${missed.length} of ${tickets.length} tickets (approximate).',
-              tone: ItemTone.concern,
-              evidence: [for (final t in missed) _ticketEvidence(t)],
-              customerFacingByDefault: false,
-            ),
-          );
-        }
+      final missed = _missedSla(ctx);
+      if (missed.isNotEmpty) {
+        items.add(
+          ReviewItem(
+            id: 'support.sla',
+            text:
+                'First response took longer than the 1 business hour Enterprise commitment '
+                'on ${missed.length} of ${tickets.length} tickets (approximate).',
+            tone: ItemTone.concern,
+            evidence: [for (final t in missed) _ticketEvidence(t)],
+          ),
+        );
       }
 
       for (final t in tickets.where((t) => t.isUnresolved)) {
@@ -400,7 +475,6 @@ class ReviewGenerator {
                 '(${t.status}, opened ${_date.format(t.createdAt)}): "${_excerpt(t.body)}"',
             tone: ItemTone.concern,
             evidence: [_ticketEvidence(t)],
-            customerFacingByDefault: false,
           ),
         );
       }
@@ -426,7 +500,6 @@ class ReviewGenerator {
                 'Ticket text is unverified: confirm before the review.',
             tone: ItemTone.caution,
             evidence: [_ticketEvidence(t)],
-            customerFacingByDefault: false,
             requiresExplicitApproval: true,
           ),
         );
@@ -447,6 +520,15 @@ class ReviewGenerator {
       ],
     );
   }
+
+  /// Enterprise tickets answered later than the contractual first response (approximate).
+  List<Ticket> _missedSla(_Context ctx) => [
+    if (ctx.customer.plan == Plan.enterprise)
+      for (final t in ctx.tickets)
+        if (t.firstResponseAt != null &&
+            businessHoursBetween(t.createdAt, t.firstResponseAt!) > slaFirstResponseHours)
+          t,
+  ];
 
   ReviewSection _billing(_Context ctx) {
     final items = <ReviewItem>[];
@@ -485,7 +567,6 @@ class ReviewGenerator {
               ),
             for (final m in related) _paymentEvidence(m),
           ],
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -507,7 +588,6 @@ class ReviewGenerator {
               }}. Confirm with Finance.',
           tone: ItemTone.caution,
           evidence: [_paymentEvidence(m), if (m.invoice != null) _invoiceEvidence(m.invoice!)],
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -524,7 +604,6 @@ class ReviewGenerator {
               '${invoice.dueDate == null ? 'n/a' : _date.format(invoice.dueDate!)}.',
           tone: ItemTone.neutral,
           evidence: [_invoiceEvidence(invoice)],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -535,7 +614,6 @@ class ReviewGenerator {
           id: 'billing.clear',
           text: '${stalePrefix}No unpaid invoices per records as of $asOf.',
           tone: ItemTone.neutral,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -550,7 +628,6 @@ class ReviewGenerator {
               '${i.paidDate == null ? '' : ' on ${_date.format(i.paidDate!)}'}.',
           tone: ItemTone.concern,
           evidence: [_invoiceEvidence(i)],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -571,7 +648,6 @@ class ReviewGenerator {
               '($late paid after the due date).',
           tone: late == 0 ? ItemTone.neutral : ItemTone.concern,
           evidence: [for (final i in paid) _invoiceEvidence(i)],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -597,7 +673,6 @@ class ReviewGenerator {
           id: 'nps.none',
           text: 'No NPS responses on record for this account.',
           tone: ItemTone.neutral,
-          customerFacingByDefault: false,
         ),
       );
     } else {
@@ -619,7 +694,6 @@ class ReviewGenerator {
                 summary: '${r.survey}: ${r.score} from ${r.respondentEmail}',
               ),
           ],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -650,7 +724,6 @@ class ReviewGenerator {
               '(\$${plan.pricePerSeatMonth}/seat/month).',
           tone: ItemTone.win,
           evidence: [for (final u in ctx.lastMonths(3)) _usageEvidence(u)],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -684,28 +757,6 @@ class ReviewGenerator {
             text: '$text "${_excerpt(t.body)}"',
             tone: included ? ItemTone.neutral : ItemTone.win,
             evidence: [_ticketEvidence(t)],
-            customerFacingByDefault: false,
-          ),
-        );
-      }
-    }
-
-    if (latest != null && plan != null) {
-      final plays = [
-        if (plan.includesRetainers && !latest.usesRetainers) 'retainers',
-        if (plan.includesMilestones && !latest.usesMilestones) 'milestone billing',
-        if (!latest.usesClientPortal) 'the client portal',
-        if (latest.accountingIntegration == 'none') 'a QuickBooks Online or Xero integration',
-      ];
-      if (plays.isNotEmpty) {
-        items.add(
-          ReviewItem(
-            id: 'expansion.adoption',
-            text:
-                'Included in your plan but not yet in use: ${plays.join(', ')}. We can '
-                'help you set these up.',
-            tone: ItemTone.neutral,
-            evidence: [_usageEvidence(latest)],
           ),
         );
       }
@@ -717,7 +768,6 @@ class ReviewGenerator {
           id: 'expansion.none',
           text: 'No expansion signal found in usage or tickets.',
           tone: ItemTone.neutral,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -749,7 +799,6 @@ class ReviewGenerator {
           id: 'wins.nps',
           text: 'Latest NPS response is a ${nps.last.score}.',
           tone: ItemTone.win,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -760,7 +809,6 @@ class ReviewGenerator {
           id: 'concerns.utilisation',
           text: 'Churn risk: seat utilisation down ${change.abs().round()} points over 6 months.',
           tone: ItemTone.concern,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -770,7 +818,6 @@ class ReviewGenerator {
           id: 'concerns.nps',
           text: 'Churn risk: latest NPS response is a ${nps.last.score} (detractor).',
           tone: ItemTone.concern,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -784,7 +831,6 @@ class ReviewGenerator {
               'Read them before the meeting (see Support).',
           tone: ItemTone.caution,
           evidence: [for (final f in ctx.sensitiveTickets) _ticketEvidence(f.ticket)],
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -800,7 +846,6 @@ class ReviewGenerator {
               '(see Billing).',
           tone: ItemTone.caution,
           evidence: [for (final i in pastDue) _invoiceEvidence(i)],
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -814,7 +859,6 @@ class ReviewGenerator {
               'Renewal in $days days (${_date.format(c.renewalDate!)}): prepare the renewal '
               'conversation (CS-2).',
           tone: ItemTone.concern,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -824,7 +868,6 @@ class ReviewGenerator {
           id: 'wins.none',
           text: 'No notable wins or risks found in the data.',
           tone: ItemTone.neutral,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -843,7 +886,6 @@ class ReviewGenerator {
               'The export is ${_freshness.ageDays} days old (as of '
               '${_date.format(export.exportDate)}). Billing and open tickets may be out of date.',
           tone: ItemTone.caution,
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -856,7 +898,6 @@ class ReviewGenerator {
               'Not in this export: '
               '${_freshness.missingSources.map((s) => s.fileName).join(', ')}.',
           tone: ItemTone.caution,
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -870,7 +911,6 @@ class ReviewGenerator {
           text: 'Plan "${c.planLabel}" is not on the price list.',
           tone: ItemTone.concern,
           evidence: [_customerEvidence(c)],
-          customerFacingByDefault: false,
         ),
       );
     } else if (c.currentSeats < plan.minSeats) {
@@ -882,7 +922,6 @@ class ReviewGenerator {
               '${plan.minSeats}. Check the contract.',
           tone: ItemTone.concern,
           evidence: [_customerEvidence(c)],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -901,7 +940,6 @@ class ReviewGenerator {
                 '(${last.planLabel}, ${last.seats} seats, ${_usd.format(last.arr)}).',
             tone: ItemTone.concern,
             evidence: [_customerEvidence(c)],
-            customerFacingByDefault: false,
           ),
         );
       }
@@ -917,7 +955,6 @@ class ReviewGenerator {
               '${c.currentSeats}.',
           tone: ItemTone.concern,
           evidence: [_usageEvidence(latestUsage), _customerEvidence(c)],
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -931,7 +968,6 @@ class ReviewGenerator {
           id: 'data.agingMismatch',
           text: 'Invoices and the AR aging report disagree on: ${disagreeing.join(', ')}.',
           tone: ItemTone.concern,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -950,7 +986,6 @@ class ReviewGenerator {
               'renew. Records disagree: confirm with the customer and Support.',
           tone: ItemTone.caution,
           evidence: [for (final f in cancellations) _ticketEvidence(f.ticket)],
-          customerFacingByDefault: false,
           requiresExplicitApproval: true,
         ),
       );
@@ -962,7 +997,6 @@ class ReviewGenerator {
           id: 'data.noNps',
           text: 'No NPS responses: sentiment is unknown, not neutral.',
           tone: ItemTone.neutral,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -973,7 +1007,6 @@ class ReviewGenerator {
           id: 'data.none',
           text: 'No contradictions found between the exports for this account.',
           tone: ItemTone.neutral,
-          customerFacingByDefault: false,
         ),
       );
     }
@@ -990,11 +1023,13 @@ class ReviewGenerator {
         text:
             'Results since our last review: invoices sent, payments collected and team '
             'adoption.',
+        audience: Audience.customerDefault,
         tone: ItemTone.neutral,
       ),
       const ReviewItem(
         id: 'agenda.feedback',
         text: 'Your feedback: what is working, what is not, and any open support questions.',
+        audience: Audience.customerDefault,
         tone: ItemTone.neutral,
       ),
       const ReviewItem(
@@ -1002,6 +1037,7 @@ class ReviewGenerator {
         text:
             'Getting more from Ledgerline: features included in your plan that could save '
             'your team time.',
+        audience: Audience.customerDefault,
         tone: ItemTone.neutral,
       ),
       if (hasExpansion)
@@ -1010,17 +1046,20 @@ class ReviewGenerator {
           text:
               'Your plans for the next quarter: team growth, new offices and the seats or '
               'features that needs.',
+          audience: Audience.customerDefault,
           tone: ItemTone.neutral,
         ),
       if (days != null && days >= 0 && days <= 180)
         const ReviewItem(
           id: 'agenda.renewal',
           text: 'Looking ahead to your renewal.',
+          audience: Audience.customerDefault,
           tone: ItemTone.neutral,
         ),
       const ReviewItem(
         id: 'agenda.next',
         text: 'Agreed next steps and owners for next quarter.',
+        audience: Audience.customerDefault,
         tone: ItemTone.neutral,
       ),
     ];

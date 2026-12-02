@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:challenge/data/dataset/data_source.dart';
 import 'package:challenge/data/dataset/dataset_parser.dart';
 import 'package:challenge/data/dataset/entity/data_export.dart';
+import 'package:challenge/data/review/entity/business_review.dart';
+import 'package:challenge/data/review/entity/review_pack.dart';
+import 'package:challenge/module/review/service/review_content.dart';
 import 'package:challenge/module/review/service/review_generator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -49,6 +52,16 @@ void main() {
     final counts = <String, int>{};
     for (final c in active) {
       final pack = generator.generate(c.id);
+      final deck =
+          '${customerDeck(
+            pack: pack,
+            decisions: {for (final i in pack.allItems) i.id: const ItemDecision(included: true)},
+            preparedBy: 'x',
+            date: DateTime(2026, 11, 2),
+          )}';
+      for (final item in pack.allItems.where((i) => i.audience == Audience.internalOnly)) {
+        expect(deck.contains(item.text), isFalse, reason: '${c.id} ${item.id}');
+      }
       for (final item in pack.allItems) {
         final key = item.id.split('.').take(2).join('.');
         counts[key] = (counts[key] ?? 0) + 1;

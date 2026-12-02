@@ -29,6 +29,7 @@ void main() {
       expect(pack.sections.map((s) => s.kind), [
         ReviewSectionKind.snapshot,
         ReviewSectionKind.winsConcerns,
+        ReviewSectionKind.lastReview,
         ReviewSectionKind.valueDelivered,
         ReviewSectionKind.usageAdoption,
         ReviewSectionKind.support,
@@ -56,11 +57,18 @@ void main() {
       expect(multiEntity.text, contains('already includes'));
     });
 
-    test('customer-facing items exclude billing and ticket text by default', () {
-      final facing = pack.allItems.where((i) => i.customerFacingByDefault);
-      expect(facing.map((i) => i.id), isNot(contains(startsWith('billing.'))));
-      expect(facing.map((i) => i.id), isNot(contains(startsWith('support.sensitive'))));
-      expect(facing.map((i) => i.id), contains('value.last12'));
+    test('billing and ticket text are internal; value and agenda go to the customer', () {
+      Audience of(String id) => pack.allItems.firstWhere((i) => i.id == id).audience;
+
+      expect(of('billing.clear'), Audience.internalOnly);
+      expect(of('snapshot.value'), Audience.internalOnly);
+      expect(of('value.last12'), Audience.customerDefault);
+      expect(of('agenda.next'), Audience.customerDefault);
+    });
+
+    test('nothing to watch out for is not called healthy', () {
+      expect(pack.watchOut, 'Nothing flagged in the data.');
+      expect(ids(pack), contains('lastReview.none'));
     });
   });
 
@@ -77,7 +85,7 @@ void main() {
       );
       expect(overdue.text, contains('may already be paid'));
       expect(overdue.requiresExplicitApproval, isTrue);
-      expect(overdue.customerFacingByDefault, isFalse);
+      expect(overdue.audience, Audience.internalOnly);
       expect(overdue.evidence.map((e) => e.source), contains(DataSource.payments));
     });
 
@@ -89,6 +97,13 @@ void main() {
       expect(unapplied.single.text, contains('Confirm with Finance'));
     });
 
+    test('the watch-out line names the unconfirmed overdue invoice first, then NPS', () {
+      expect(
+        pack.watchOut,
+        'Watch out for: invoice overdue per records (confirm with Finance); latest NPS 5.',
+      );
+    });
+
     test('low NPS is flagged as a concern', () {
       expect(ids(pack), contains('concerns.nps'));
       expect(ids(pack), contains('concerns.billing'));
@@ -97,6 +112,11 @@ void main() {
 
   group('records disagree: Ellery Legal (C1348)', () {
     final pack = generate('C1348');
+
+    test('cancellation leads the watch-out line', () {
+      expect(pack.watchOut, startsWith('Watch out for: a ticket mentions cancellation'));
+      expect(pack.watchOut, contains('ownership change'));
+    });
 
     test('cancellation ticket is flagged, with the mis-tag hint', () {
       final item = pack.allItems.firstWhere((i) => i.id == 'support.sensitive.T880410');

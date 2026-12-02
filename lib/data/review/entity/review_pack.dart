@@ -2,6 +2,7 @@ import '../../dataset/data_source.dart';
 
 enum ReviewSectionKind {
   snapshot,
+  lastReview,
   valueDelivered,
   usageAdoption,
   support,
@@ -27,6 +28,22 @@ enum ItemTone {
   static ItemTone parse(String name) =>
       values.firstWhere((t) => t.name == name, orElse: () => neutral);
 }
+
+/// Who may see an item. Internal items can never be moved into the customer deck.
+enum Audience {
+  internalOnly,
+
+  /// Off in the customer deck until the AM switches it on.
+  customerOptional,
+  customerDefault;
+
+  /// Unknown values fall back to internal, so nothing leaks by accident.
+  static Audience parse(String? name) =>
+      values.firstWhere((a) => a.name == name, orElse: () => internalOnly);
+}
+
+/// The two documents produced from one pack.
+enum ReviewOutput { brief, deck }
 
 /// The record behind a statement, so the AM can check it instead of trusting the draft.
 class EvidenceRef {
@@ -55,7 +72,7 @@ class ReviewItem {
     required this.text,
     required this.tone,
     this.evidence = const [],
-    this.customerFacingByDefault = true,
+    this.audience = Audience.internalOnly,
     this.requiresExplicitApproval = false,
   });
 
@@ -67,7 +84,7 @@ class ReviewItem {
       for (final e in json['evidence'] as List<dynamic>? ?? const [])
         EvidenceRef.fromJson(e as Map<String, dynamic>),
     ],
-    customerFacingByDefault: json['customer_facing'] as bool? ?? false,
+    audience: Audience.parse(json['audience'] as String?),
     requiresExplicitApproval: json['requires_approval'] as bool? ?? false,
   );
 
@@ -79,8 +96,7 @@ class ReviewItem {
   final ItemTone tone;
   final List<EvidenceRef> evidence;
 
-  /// Whether the item starts included in the customer-facing PDF.
-  final bool customerFacingByDefault;
+  final Audience audience;
   final bool requiresExplicitApproval;
 
   Map<String, dynamic> toJson() => {
@@ -88,7 +104,7 @@ class ReviewItem {
     'text': text,
     'tone': tone.name,
     'evidence': [for (final e in evidence) e.toJson()],
-    'customer_facing': customerFacingByDefault,
+    'audience': audience.name,
     'requires_approval': requiresExplicitApproval,
   };
 }
@@ -138,22 +154,34 @@ class ReviewSection {
 }
 
 class UsagePoint {
-  const UsagePoint({required this.month, required this.utilisation, required this.logins});
+  const UsagePoint({
+    required this.month,
+    required this.utilisation,
+    required this.logins,
+    this.invoicesSent = 0,
+    this.paymentsCollected = 0,
+  });
 
   factory UsagePoint.fromJson(Map<String, dynamic> json) => UsagePoint(
     month: DateTime.parse(json['month'] as String),
     utilisation: (json['utilisation'] as num).toDouble(),
     logins: (json['logins'] as num).toInt(),
+    invoicesSent: (json['invoices_sent'] as num?)?.toInt() ?? 0,
+    paymentsCollected: (json['payments_collected'] as num?)?.toDouble() ?? 0,
   );
 
   final DateTime month;
   final double utilisation;
   final int logins;
+  final int invoicesSent;
+  final double paymentsCollected;
 
   Map<String, dynamic> toJson() => {
     'month': month.toIso8601String().substring(0, 10),
     'utilisation': utilisation,
     'logins': logins,
+    'invoices_sent': invoicesSent,
+    'payments_collected': paymentsCollected,
   };
 }
 
@@ -167,6 +195,8 @@ class ReviewPack {
     required this.generatedAt,
     required this.sections,
     this.usageSeries = const [],
+    this.watchOut = '',
+    this.version = currentVersion,
   });
 
   factory ReviewPack.fromJson(Map<String, dynamic> json) => ReviewPack(
@@ -183,7 +213,12 @@ class ReviewPack {
       for (final p in json['usage_series'] as List<dynamic>? ?? const [])
         UsagePoint.fromJson(p as Map<String, dynamic>),
     ],
+    watchOut: json['watch_out'] as String? ?? '',
+    version: (json['version'] as num?)?.toInt() ?? 1,
   );
+
+  /// Raised when the pack layout changes; older drafts must be redrafted before approval.
+  static const currentVersion = 2;
 
   final String customerId;
   final String customerName;
@@ -192,6 +227,12 @@ class ReviewPack {
   final DateTime generatedAt;
   final List<ReviewSection> sections;
   final List<UsagePoint> usageSeries;
+
+  /// The risk in one line, for the AM only.
+  final String watchOut;
+  final int version;
+
+  bool get isOutdated => version < currentVersion;
 
   Iterable<ReviewItem> get allItems => sections.expand((s) => s.items);
 
@@ -205,5 +246,7 @@ class ReviewPack {
     'generated_at': generatedAt.toUtc().toIso8601String(),
     'sections': [for (final s in sections) s.toJson()],
     'usage_series': [for (final p in usageSeries) p.toJson()],
+    'watch_out': watchOut,
+    'version': version,
   };
 }

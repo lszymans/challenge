@@ -24,17 +24,18 @@ abstract class IReviewRepository {
     required String amNotes,
   });
 
-  /// Stores the PDF and marks the review approved.
+  /// Stores the internal brief and the customer deck, and marks the review approved.
   Future<BusinessReview> approve({
     required BusinessReview review,
     required Map<String, ItemDecision> decisions,
     required String amNotes,
-    required Uint8List pdfBytes,
+    required Uint8List briefBytes,
+    required Uint8List deckBytes,
     required String approvedBy,
     required DateTime approvedAt,
   });
 
-  Future<Uint8List> downloadPdf(String pdfPath);
+  Future<Uint8List> downloadFile(String path);
 
   /// Deletes a draft. Approved reviews are the record of what was shared and are never deleted:
   /// throws [StateError] if the review is no longer a draft.
@@ -108,25 +109,34 @@ class ReviewRepository implements IReviewRepository {
     required BusinessReview review,
     required Map<String, ItemDecision> decisions,
     required String amNotes,
-    required Uint8List pdfBytes,
+    required Uint8List briefBytes,
+    required Uint8List deckBytes,
     required String approvedBy,
     required DateTime approvedAt,
   }) async {
-    final path = '${review.id}.pdf';
-    await _remote.uploadFile(bucket, path, pdfBytes, 'application/pdf');
+    final briefPath = '${review.id}/brief.pdf';
+    final deckPath = '${review.id}/deck.pptx';
+    await _remote.uploadFile(bucket, briefPath, briefBytes, 'application/pdf');
+    await _remote.uploadFile(
+      bucket,
+      deckPath,
+      deckBytes,
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    );
     final row = await _remote.update(table, review.id, {
       'decisions': {for (final e in decisions.entries) e.key: e.value.toJson()},
       'am_notes': amNotes,
       'status': ReviewStatus.approved.name,
       'approved_at': approvedAt.toUtc().toIso8601String(),
       'approved_by': approvedBy,
-      'pdf_path': path,
+      'brief_path': briefPath,
+      'deck_path': deckPath,
     });
     return BusinessReview.fromJson(row);
   }
 
   @override
-  Future<Uint8List> downloadPdf(String pdfPath) => _remote.downloadFile(bucket, pdfPath);
+  Future<Uint8List> downloadFile(String path) => _remote.downloadFile(bucket, path);
 
   @override
   Future<void> deleteDraft(String id) async {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/resource/resources.dart';
 import '../../../common/util/formatters.dart';
 import '../../../common/widget/dialog/confirm_delete_draft.dart';
+import '../../../common/widget/review_downloads.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../entity/customer_row.dart';
 
@@ -12,14 +13,14 @@ class CustomerTile extends StatelessWidget {
     required this.row,
     required this.showOwner,
     required this.onOpen,
-    required this.onDownloadPdf,
+    required this.onDownload,
     required this.onDeleteDraft,
   });
 
   final CustomerRow row;
   final bool showOwner;
   final VoidCallback onOpen;
-  final void Function(BusinessReview review) onDownloadPdf;
+  final void Function(ReviewFile file) onDownload;
   final void Function(BusinessReview review) onDeleteDraft;
 
   @override
@@ -67,12 +68,7 @@ class CustomerTile extends StatelessWidget {
                 if (await confirmDeleteDraft(context)) onDeleteDraft(review);
               },
             ),
-          if (review?.pdfPath != null)
-            IconButton(
-              tooltip: context.tr(LocaleKeys.downloadPdf),
-              icon: const Icon(Icons.picture_as_pdf),
-              onPressed: () => onDownloadPdf(review!),
-            ),
+          if (review != null) ReviewDownloads(review: review, onDownload: onDownload),
         ],
       ),
     );

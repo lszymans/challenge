@@ -141,7 +141,7 @@ class _CustomerList extends StatelessWidget {
                           row: row,
                           showOwner: showOwner,
                           onOpen: () => context.go(Paths.review(row.customer.id)),
-                          onDownloadPdf: vm.downloadPdf,
+                          onDownload: vm.download,
                           onDeleteDraft: vm.deleteDraft,
                         );
                       },

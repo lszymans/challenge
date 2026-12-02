@@ -142,12 +142,10 @@ class ReviewListVm extends ViewModel {
   // ignore: use_setters_to_change_properties
   void setShowAll({required bool value}) => _showAll.value = value;
 
-  void downloadPdf(BusinessReview review) => launch(() async {
-    final path = review.pdfPath;
-    if (path == null) return;
+  void download(ReviewFile file) => launch(() async {
     try {
-      final bytes = await _reviewRepository.downloadPdf(path);
-      await _fileService.download(bytes, review.pdfFileName);
+      final bytes = await _reviewRepository.downloadFile(file.path);
+      await _fileService.download(bytes, file.fileName);
     } catch (e) {
       downloadErrorEvent.emit('$e');
     }

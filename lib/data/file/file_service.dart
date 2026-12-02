@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:printing/printing.dart';
 
 class PickedTextFile {
   const PickedTextFile({required this.name, required this.text});
@@ -33,7 +32,17 @@ class FileService implements IFileService {
     return picked;
   }
 
+  static const _mimeTypes = {
+    'pdf': 'application/pdf',
+    'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  };
+
   @override
-  Future<void> download(Uint8List bytes, String fileName) =>
-      Printing.sharePdf(bytes: bytes, filename: fileName);
+  Future<void> download(Uint8List bytes, String fileName) async {
+    await FilePicker.saveFile(
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: _mimeTypes[fileName.split('.').last] ?? 'application/octet-stream',
+    );
+  }
 }
