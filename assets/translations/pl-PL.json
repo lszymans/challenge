@@ -39,7 +39,6 @@
   "dataStatusLoadError": "Nie udało się wczytać danych: {error}",
   "importExportDateValue": "Data eksportu (stan danych na): {date}",
   "reviewsAccountManager": "Opiekun klienta",
-  "reviewsSelectAccountManager": "Wybierz swoje nazwisko, aby zobaczyć swoich klientów.",
   "reviewsSearch": "Szukaj klientów",
   "reviewsEnterpriseOnly": "Tylko Enterprise",
   "reviewsEmpty": "Brak pasujących aktywnych klientów.",
@@ -122,5 +121,16 @@
   "datasetTickets": "Zgłoszenia: {count}, od {from}",
   "datasetTicketState": "Nierozwiązane zgłoszenia: {open}. Bez kategorii: {untagged}",
   "datasetPastDue": "Faktury po terminie wg ewidencji: {count} (potwierdź z działem finansów)",
-  "datasetUnapplied": "Płatności nieprzypisane do faktury: {count}, {amount}"
+  "datasetUnapplied": "Płatności nieprzypisane do faktury: {count}, {amount}",
+  "loginTitle": "Zaloguj się do przeglądów Ledgerline",
+  "loginEmail": "E-mail",
+  "loginPassword": "Hasło",
+  "loginShowPassword": "Pokaż hasło",
+  "loginHidePassword": "Ukryj hasło",
+  "loginSignIn": "Zaloguj się",
+  "loginSigningIn": "Logowanie…",
+  "loginInvalid": "Błędny e-mail lub hasło.",
+  "loginUnavailable": "Nie można połączyć się z usługą logowania. Spróbuj ponownie.",
+  "signOut": "Wyloguj się",
+  "reviewsAllAccounts": "Wszyscy klienci"
 }

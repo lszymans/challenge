@@ -129,15 +129,7 @@ class _ImportForm extends StatelessWidget {
                               ),
                       ),
                     ),
-                    SizedBox(
-                      width: 260,
-                      child: TextField(
-                        decoration: InputDecoration(
-                          labelText: context.tr(LocaleKeys.importUploadedBy),
-                        ),
-                        onChanged: vm.setUploadedBy,
-                      ),
-                    ),
+                    Text('${context.tr(LocaleKeys.importUploadedBy)}: ${vm.uploadedBy}'),
                     FilledButton(
                       onPressed: vm.canSave.value ? vm.save : null,
                       child: Text(

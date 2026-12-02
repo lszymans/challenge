@@ -39,7 +39,6 @@
   "dataStatusLoadError": "Could not load data: {error}",
   "importExportDateValue": "Export date (data as of): {date}",
   "reviewsAccountManager": "Account Manager",
-  "reviewsSelectAccountManager": "Select your name to see your accounts.",
   "reviewsSearch": "Search customers",
   "reviewsEnterpriseOnly": "Enterprise only",
   "reviewsEmpty": "No active customers match.",
@@ -122,5 +121,16 @@
   "datasetTickets": "Tickets: {count}, starting {from}",
   "datasetTicketState": "Unresolved tickets: {open}. Without a category: {untagged}",
   "datasetPastDue": "Invoices past due per records: {count} (confirm with Finance)",
-  "datasetUnapplied": "Payments not yet matched to an invoice: {count}, {amount}"
+  "datasetUnapplied": "Payments not yet matched to an invoice: {count}, {amount}",
+  "loginTitle": "Sign in to Ledgerline reviews",
+  "loginEmail": "Email",
+  "loginPassword": "Password",
+  "loginShowPassword": "Show password",
+  "loginHidePassword": "Hide password",
+  "loginSignIn": "Sign in",
+  "loginSigningIn": "Signing in…",
+  "loginInvalid": "Wrong email or password.",
+  "loginUnavailable": "Could not reach the sign-in service. Try again.",
+  "signOut": "Sign out",
+  "reviewsAllAccounts": "All accounts"
 }

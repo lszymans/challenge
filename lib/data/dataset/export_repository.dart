@@ -38,6 +38,9 @@ abstract class IExportRepository {
   /// The latest export with its parsed dataset, or null if nothing was imported yet. Cached for
   /// the session; [refresh] forces a reload.
   Future<LoadedExport?> loadLatest({bool refresh = false});
+
+  /// Forgets the cached dataset, e.g. on sign out.
+  void clearCache();
 }
 
 @Singleton(as: IExportRepository)
@@ -83,6 +86,9 @@ class ExportRepository implements IExportRepository {
     _cache = null;
     return export;
   }
+
+  @override
+  void clearCache() => _cache = null;
 
   @override
   Future<LoadedExport?> loadLatest({bool refresh = false}) {

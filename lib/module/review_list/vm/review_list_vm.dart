@@ -2,11 +2,11 @@ import 'package:injectable/injectable.dart';
 
 import '../../../common/service/clock.dart';
 import '../../../common/vm/base/base.dart';
+import '../../../data/auth/auth_repository.dart';
 import '../../../data/dataset/data_freshness.dart';
 import '../../../data/dataset/entity/plan.dart';
 import '../../../data/dataset/export_repository.dart';
 import '../../../data/file/file_service.dart';
-import '../../../data/local_storage/local_storage_service.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../../../data/review/review_repository.dart';
 import '../entity/customer_row.dart';
@@ -16,14 +16,14 @@ class ReviewListVm extends ViewModel {
   ReviewListVm(
     this._exportRepository,
     this._reviewRepository,
-    this._localStorage,
+    this._auth,
     this._fileService,
     this._clock,
   );
 
   final IExportRepository _exportRepository;
   final IReviewRepository _reviewRepository;
-  final ILocalStorageService _localStorage;
+  final IAuthRepository _auth;
   final IFileService _fileService;
   final IClock _clock;
 
@@ -36,8 +36,7 @@ class ReviewListVm extends ViewModel {
   late final _loadError = createSignal<String?>(null, name: 'loadError');
   ReadonlySignal<String?> get loadError => _loadError;
 
-  late final _selectedAm = createSignal<String?>(null, name: 'selectedAm');
-  ReadonlySignal<String?> get selectedAm => _selectedAm;
+  late final _showAll = createSignal<bool>(false, name: 'showAll');
 
   late final _query = createSignal<String>('', name: 'query');
   ReadonlySignal<String> get query => _query;
@@ -58,19 +57,22 @@ class ReviewListVm extends ViewModel {
     return loaded == null ? null : DataFreshness.of(loaded.export, _clock.now());
   });
 
-  /// AM names as they appear on active customers in the export.
-  late final ReadonlySignal<List<String>> accountManagers = createComputed(() {
+  String get _userName => _auth.currentUser?.fullName ?? '';
+
+  /// False for people who own no account (Head of CS): they always see everything.
+  late final ReadonlySignal<bool> hasOwnAccounts = createComputed(() {
     final customers = _loaded.value?.dataset.customers ?? const [];
-    return {
-      for (final c in customers)
-        if (c.isActive && c.accountManager.isNotEmpty) c.accountManager,
-    }.toList()..sort();
+    return customers.any((c) => c.isActive && c.accountManager == _userName);
   });
+
+  late final ReadonlySignal<bool> showAll = createComputed(
+    () => _showAll.value || !hasOwnAccounts.value,
+  );
 
   late final ReadonlySignal<List<CustomerRow>> rows = createComputed(() {
     final loaded = _loaded.value;
-    final am = _selectedAm.value;
-    if (loaded == null || am == null) return const [];
+    if (loaded == null) return const [];
+    final all = showAll.value;
     final dataset = loaded.dataset;
     final today = dateOnly(_clock.now());
     final query = _query.value.trim().toLowerCase();
@@ -80,7 +82,7 @@ class ReviewListVm extends ViewModel {
     return [
       for (final c in dataset.customers)
         if (c.isActive &&
-            c.accountManager == am &&
+            (all || c.accountManager == _userName) &&
             (!_enterpriseOnly.value || c.plan == Plan.enterprise) &&
             (query.isEmpty ||
                 c.name.toLowerCase().contains(query) ||
@@ -104,10 +106,7 @@ class ReviewListVm extends ViewModel {
 
   /// Drafts and approvals change on the review page, so statuses are reloaded on return.
   @override
-  void onRouteVisible() {
-    final am = _selectedAm.value;
-    if (am != null) launch(() => _loadReviews(am));
-  }
+  void onRouteVisible() => launch(_loadReviews);
 
   void deleteDraft(BusinessReview review) => launch(() async {
     try {
@@ -115,8 +114,7 @@ class ReviewListVm extends ViewModel {
     } catch (e) {
       deleteErrorEvent.emit('$e');
     }
-    final am = _selectedAm.value;
-    if (am != null) await _loadReviews(am);
+    await _loadReviews();
   });
 
   void load({bool refresh = false}) => launch(() async {
@@ -124,22 +122,12 @@ class ReviewListVm extends ViewModel {
     _loadError.value = null;
     try {
       _loaded.value = await _exportRepository.loadLatest(refresh: refresh);
-      final saved = await _localStorage.getSelectedAccountManager();
-      if (saved != null && accountManagers.value.contains(saved)) {
-        _selectedAm.value = saved;
-        await _loadReviews(saved);
-      }
+      await _loadReviews();
     } catch (e) {
       _loadError.value = '$e';
     } finally {
       _isLoading.value = false;
     }
-  });
-
-  void selectAccountManager(String name) => launch(() async {
-    _selectedAm.value = name;
-    await _localStorage.setSelectedAccountManager(name);
-    await _loadReviews(name);
   });
 
   // Project convention: ViewModel state changes go through setXyz() methods.
@@ -149,6 +137,10 @@ class ReviewListVm extends ViewModel {
   // Project convention: ViewModel state changes go through setXyz() methods.
   // ignore: use_setters_to_change_properties
   void setEnterpriseOnly({required bool value}) => _enterpriseOnly.value = value;
+
+  // Project convention: ViewModel state changes go through setXyz() methods.
+  // ignore: use_setters_to_change_properties
+  void setShowAll({required bool value}) => _showAll.value = value;
 
   void downloadPdf(BusinessReview review) => launch(() async {
     final path = review.pdfPath;
@@ -161,10 +153,10 @@ class ReviewListVm extends ViewModel {
     }
   });
 
-  Future<void> _loadReviews(String am) async {
+  Future<void> _loadReviews() async {
     _reviewsError.value = null;
     try {
-      _reviews.value = await _reviewRepository.latestForAccountManager(am);
+      _reviews.value = await _reviewRepository.latestByCustomer();
     } catch (e) {
       _reviews.value = const {};
       _reviewsError.value = '$e';

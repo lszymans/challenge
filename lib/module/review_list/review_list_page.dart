@@ -69,27 +69,11 @@ class _Filters extends StatelessWidget {
       padding: const EdgeInsets.all(AppDimens.spaceM),
       child: SignalBuilder(
         builder: (context) {
-          final managers = vm.accountManagers.value;
           return Wrap(
             spacing: AppDimens.spaceM,
             runSpacing: AppDimens.spaceS,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: 260,
-                child: DropdownButtonFormField<String>(
-                  initialValue: vm.selectedAm.value,
-                  decoration: InputDecoration(
-                    labelText: context.tr(LocaleKeys.reviewsAccountManager),
-                  ),
-                  items: [
-                    for (final am in managers) DropdownMenuItem(value: am, child: Text(am)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) vm.selectAccountManager(value);
-                  },
-                ),
-              ),
               SizedBox(
                 width: 260,
                 child: TextField(
@@ -100,6 +84,12 @@ class _Filters extends StatelessWidget {
                   onChanged: vm.setQuery,
                 ),
               ),
+              if (vm.hasOwnAccounts.value)
+                FilterChip(
+                  label: Text(context.tr(LocaleKeys.reviewsAllAccounts)),
+                  selected: vm.showAll.value,
+                  onSelected: (value) => vm.setShowAll(value: value),
+                ),
               FilterChip(
                 label: Text(context.tr(LocaleKeys.reviewsEnterpriseOnly)),
                 selected: vm.enterpriseOnly.value,
@@ -123,10 +113,8 @@ class _CustomerList extends StatelessWidget {
     return SignalBuilder(
       builder: (context) {
         if (vm.isLoading.value || vm.loaded.value == null) return const SizedBox.shrink();
-        if (vm.selectedAm.value == null) {
-          return Center(child: Text(context.tr(LocaleKeys.reviewsSelectAccountManager)));
-        }
         final rows = vm.rows.value;
+        final showOwner = vm.showAll.value;
         final reviewsError = vm.reviewsError.value;
         return Column(
           children: [
@@ -151,6 +139,7 @@ class _CustomerList extends StatelessWidget {
                         final row = rows[index];
                         return CustomerTile(
                           row: row,
+                          showOwner: showOwner,
                           onOpen: () => context.push(Paths.review(row.customer.id)),
                           onDownloadPdf: vm.downloadPdf,
                           onDeleteDraft: vm.deleteDraft,

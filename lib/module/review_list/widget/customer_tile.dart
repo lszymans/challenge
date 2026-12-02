@@ -10,12 +10,14 @@ class CustomerTile extends StatelessWidget {
   const CustomerTile({
     super.key,
     required this.row,
+    required this.showOwner,
     required this.onOpen,
     required this.onDownloadPdf,
     required this.onDeleteDraft,
   });
 
   final CustomerRow row;
+  final bool showOwner;
   final VoidCallback onOpen;
   final void Function(BusinessReview review) onDownloadPdf;
   final void Function(BusinessReview review) onDeleteDraft;
@@ -31,6 +33,10 @@ class CustomerTile extends StatelessWidget {
       subtitle: Wrap(
         spacing: AppDimens.spaceM,
         children: [
+          if (showOwner)
+            Text(
+              '${context.tr(LocaleKeys.reviewsAccountManager)}: ${customer.accountManager}',
+            ),
           Text(
             context.tr(
               LocaleKeys.reviewsArr,

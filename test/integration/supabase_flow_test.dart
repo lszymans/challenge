@@ -12,10 +12,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Runs the import -> draft -> approve flow against a running local Supabase
-/// (`supabase start`). Skipped unless SUPABASE_IT_URL and SUPABASE_IT_KEY are set.
+/// (`supabase start`) as a seeded staff user. Skipped unless SUPABASE_IT_URL, SUPABASE_IT_KEY,
+/// SUPABASE_IT_EMAIL and SUPABASE_IT_PASSWORD are set.
 void main() {
   final url = Platform.environment['SUPABASE_IT_URL'];
   final key = Platform.environment['SUPABASE_IT_KEY'];
+  final email = Platform.environment['SUPABASE_IT_EMAIL'];
+  final password = Platform.environment['SUPABASE_IT_PASSWORD'];
   const dataRoom = 'input/ledgerline-data-room';
   const paths = {
     DataSource.customers: 'customers/customers.csv',
@@ -35,6 +38,7 @@ void main() {
       key!,
       authOptions: const AuthClientOptions(autoRefreshToken: false),
     );
+    await client.auth.signInWithPassword(email: email, password: password!);
     final remote = SupabaseDataSource(client);
     final exports = ExportRepository(remote);
     final reviews = ReviewRepository(remote);
@@ -105,7 +109,7 @@ void main() {
     final downloaded = await reviews.downloadPdf(approved.pdfPath!);
     expect(downloaded, pdf);
 
-    final latest = await reviews.latestForAccountManager(draft.accountManager);
+    final latest = await reviews.latestByCustomer();
     expect(latest['C1159']!.status, ReviewStatus.approved);
-  }, skip: url == null || key == null ? 'set SUPABASE_IT_URL and SUPABASE_IT_KEY' : false);
+  }, skip: [url, key, email, password].contains(null) ? 'set the SUPABASE_IT_* variables' : false);
 }

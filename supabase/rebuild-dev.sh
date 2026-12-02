@@ -33,4 +33,8 @@ else
   echo "No Edge Functions to deploy."
 fi
 
-echo "Done. Set SUPABASE_URL and SUPABASE_ANON_KEY in env.env to the project's values."
+echo "Seeding staff accounts (reads supabase/.env.local)..."
+./supabase/seed-users.sh
+
+echo "Done. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in env.env to the project's values."
+echo "Also turn off sign-up for the project (see README)."

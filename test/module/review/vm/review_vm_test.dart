@@ -1,7 +1,7 @@
 import 'package:challenge/common/service/clock.dart';
+import 'package:challenge/data/auth/auth_repository.dart';
 import 'package:challenge/data/dataset/export_repository.dart';
 import 'package:challenge/data/file/file_service.dart';
-import 'package:challenge/data/local_storage/local_storage_service.dart';
 import 'package:challenge/data/review/entity/business_review.dart';
 import 'package:challenge/data/review/entity/review_pack.dart';
 import 'package:challenge/data/review/review_repository.dart';
@@ -17,7 +17,7 @@ class _MockExports extends Mock implements IExportRepository {}
 
 class _MockReviews extends Mock implements IReviewRepository {}
 
-class _MockStorage extends Mock implements ILocalStorageService {}
+class _MockAuth extends Mock implements IAuthRepository {}
 
 class _MockFiles extends Mock implements IFileService {}
 
@@ -52,7 +52,7 @@ BusinessReview _draftFrom(ReviewPack pack, DateTime openedAt) => BusinessReview(
 void main() {
   late _MockExports exports;
   late _MockReviews reviews;
-  late _MockStorage storage;
+  late _MockAuth auth;
   late _MockFiles files;
   late _MockPdf pdf;
   late _FixedClock clock;
@@ -87,7 +87,7 @@ void main() {
   setUp(() {
     exports = _MockExports();
     reviews = _MockReviews();
-    storage = _MockStorage();
+    auth = _MockAuth();
     files = _MockFiles();
     pdf = _MockPdf();
     clock = _FixedClock(DateTime(2026, 11, 2, 10));
@@ -109,10 +109,13 @@ void main() {
         inv.namedArguments[#openedAt] as DateTime,
       ),
     );
-    when(() => storage.getSelectedAccountManager()).thenAnswer((_) async => 'Nadia Sinclair');
+    // Maria covers C1273, which belongs to Nadia Sinclair.
+    when(() => auth.currentUser).thenReturn(
+      const AppUser(id: 'u', email: 'm@x', fullName: 'Maria Yardley', role: 'account_manager'),
+    );
   });
 
-  ReviewVm createVm() => ReviewVm('C1273', exports, reviews, storage, files, pdf, clock);
+  ReviewVm createVm() => ReviewVm('C1273', exports, reviews, auth, files, pdf, clock);
 
   Future<ReviewVm> readyVm() async {
     final vm = createVm()..load();
@@ -210,7 +213,7 @@ void main() {
               () => pdf.build(
                 pack: any(named: 'pack'),
                 decisions: captureAny(named: 'decisions'),
-                accountManager: 'Nadia Sinclair',
+                accountManager: 'Maria Yardley',
                 approvedAt: any(named: 'approvedAt'),
               ),
             ).captured.single

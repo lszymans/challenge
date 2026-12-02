@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../common/service/clock.dart';
 import '../../../common/vm/base/base.dart';
+import '../../../data/auth/auth_repository.dart';
 import '../../../data/dataset/csv_table.dart';
 import '../../../data/dataset/data_freshness.dart';
 import '../../../data/dataset/data_source.dart';
@@ -12,11 +13,12 @@ import '../entity/import_candidate.dart';
 
 @injectable
 class DataImportVm extends ViewModel {
-  DataImportVm(this._exportRepository, this._fileService, this._clock);
+  DataImportVm(this._exportRepository, this._fileService, this._clock, this._auth);
 
   final IExportRepository _exportRepository;
   final IFileService _fileService;
   final IClock _clock;
+  final IAuthRepository _auth;
 
   late final _current = createSignal<LoadedExport?>(null, name: 'current');
   ReadonlySignal<LoadedExport?> get current => _current;
@@ -33,8 +35,8 @@ class DataImportVm extends ViewModel {
   late final _exportDate = createSignal<DateTime?>(null, name: 'exportDate');
   ReadonlySignal<DateTime?> get exportDate => _exportDate;
 
-  late final _uploadedBy = createSignal<String>('', name: 'uploadedBy');
-  ReadonlySignal<String> get uploadedBy => _uploadedBy;
+  /// The signed-in person; recorded on the export.
+  String get uploadedBy => _auth.currentUser?.fullName ?? '';
 
   late final _isSaving = createSignal<bool>(false, name: 'isSaving');
   ReadonlySignal<bool> get isSaving => _isSaving;
@@ -57,7 +59,7 @@ class DataImportVm extends ViewModel {
     () =>
         !_isSaving.value &&
         _exportDate.value != null &&
-        _uploadedBy.value.trim().isNotEmpty &&
+        uploadedBy.isNotEmpty &&
         _candidates.value.any((c) => c.isUsable),
   );
 
@@ -108,10 +110,6 @@ class DataImportVm extends ViewModel {
 
   void setExportDate(DateTime date) => _exportDate.value = dateOnly(date);
 
-  // Project convention: ViewModel state changes go through setXyz() methods.
-  // ignore: use_setters_to_change_properties
-  void setUploadedBy(String name) => _uploadedBy.value = name;
-
   void save() => launch(() async {
     if (!canSave.value) return;
     final date = _exportDate.value!;
@@ -124,7 +122,7 @@ class DataImportVm extends ViewModel {
       await _exportRepository.upload(
         files: files,
         exportDate: date,
-        uploadedBy: _uploadedBy.value.trim(),
+        uploadedBy: uploadedBy,
       );
       clearFiles();
       savedEvent.emit(date);

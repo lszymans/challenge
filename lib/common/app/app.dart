@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../resource/l10n/codegen_loader.g.dart';
 import '../resource/resources.dart';
 import '../route/app_router.dart';
-import '../vm/auth_vm.dart';
-import '../vm/base/base.dart';
 import '../widget/layout/breakpoint_listener.dart';
 
 class App extends StatelessWidget {
@@ -14,15 +12,13 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return VmProvider<AuthVm>(
-      child: EasyLocalization(
-        supportedLocales: AppLocales.supported,
-        path: 'assets/translations',
-        fallbackLocale: AppLocales.fallback,
-        assetLoader: const CodegenLoader(),
-        saveLocale: true,
-        child: const FlavorBanner(child: BreakpointListener(child: AppView())),
-      ),
+    return EasyLocalization(
+      supportedLocales: AppLocales.supported,
+      path: 'assets/translations',
+      fallbackLocale: AppLocales.fallback,
+      assetLoader: const CodegenLoader(),
+      saveLocale: true,
+      child: const FlavorBanner(child: BreakpointListener(child: AppView())),
     );
   }
 }

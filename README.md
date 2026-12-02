@@ -9,7 +9,8 @@ How it works:
 1. **Monday refresh** (Data import tab): one person uploads the 9 CSV exports. Files are
    recognised by their columns. The export is saved to Supabase (Storage bucket `exports`, table
    `data_exports`) and shared by every AM.
-2. **Reviews tab**: the AM picks their name and a customer. Enterprise accounts are listed first.
+2. **Reviews tab**: after signing in, the AM sees their own customers, Enterprise first. **All
+   accounts** shows everyone's, to cover for a colleague.
 3. **Review page**: a rule-based draft is created (no AI, nothing leaves Ledgerline) and
    saved as a draft in `business_reviews`. Every statement links to the records behind it.
    Billing and sensitive-ticket items are internal by default and must be ticked "I checked
@@ -63,10 +64,36 @@ supabase link --project-ref <ref>
 `rebuild-dev.sh` never resets a database. If the linked project already has migrations, it
 stops unless you pass `--force`, in which case it pushes only pending migrations.
 
-> **Warning: no login yet.** The RLS policies in
-> `supabase/migrations/20261202000000_init_cs4.sql` give the `anon` role read/write access to
-> the exports and reviews. That is acceptable only for local or dev use with the fictional
-> data room. Add Supabase Auth and per-user policies before any real deployment.
+### Login and accounts
+
+Only signed-in Customer Success staff can read or write data (row level security, role in
+`app_metadata`). Every staff member can use every feature. There is no sign-up, password reset
+or password change in the app.
+
+Accounts are created by a script that is safe to re-run (re-running also resets passwords):
+
+```bash
+cp supabase/.env.local.example supabase/.env.local   # gitignored; fill in key and passwords
+./supabase/seed-users.sh                             # run again after `supabase db reset`
+```
+
+`supabase/.env.local` holds the **secret** key. Do not move it or the passwords into `env.env`:
+that file is bundled into the web build.
+
+Development accounts (fictional; the passwords follow a guessable pattern, so use them only
+locally):
+
+| Name | Email | Password |
+|---|---|---|
+| Nadia Sinclair | nadia.sinclair@ledgerline.example | `Sinclair2026!` |
+| Nadia Upton | nadia.upton@ledgerline.example | `Upton2026!` |
+| Maria Yardley | maria.yardley@ledgerline.example | `Yardley2026!` |
+| Hannah Drummond | hannah.drummond@ledgerline.example | `Drummond2026!` |
+| Daniel Banerjee (Head of CS) | daniel.banerjee@ledgerline.example | `Banerjee2026!` |
+
+Local sign-up is disabled in `supabase/config.toml`. On a remote project, also turn off
+"Allow new users to sign up" (Authentication settings) and set the minimum password length;
+`rebuild-dev.sh` does not push these.
 
 ### Run
 
@@ -101,6 +128,7 @@ running local Supabase. It is skipped unless you set its variables:
 
 ```bash
 SUPABASE_IT_URL=http://127.0.0.1:54321 SUPABASE_IT_KEY=<publishable key> \
+  SUPABASE_IT_EMAIL=nadia.sinclair@ledgerline.example SUPABASE_IT_PASSWORD='Sinclair2026!' \
   fvm flutter test test/integration/supabase_flow_test.dart
 ```
 

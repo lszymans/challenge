@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../common/resource/resources.dart';
 import '../../../common/widget/snack_bar/hoverable_chip.dart';
+import '../../../data/auth/auth_repository.dart';
 
 class AccountMenuSelector extends StatelessWidget {
   const AccountMenuSelector({super.key});
@@ -18,6 +22,16 @@ class AccountMenuSelector extends StatelessWidget {
         color: AppColors.neutral20,
         itemBuilder: (context) => [
           PopupMenuItem<Widget>(
+            enabled: false,
+            child: ListTile(
+              title: Text(GetIt.I<IAuthRepository>().currentUser?.fullName ?? '', style: textStyle),
+              subtitle: Text(
+                GetIt.I<IAuthRepository>().currentUser?.email ?? '',
+                style: const TextStyle(color: AppColors.gray),
+              ),
+            ),
+          ),
+          PopupMenuItem<Widget>(
             child: ListTile(
               leading: const Icon(Icons.settings, color: AppColors.gray),
               title: Text(context.tr(LocaleKeys.settings), style: textStyle),
@@ -32,6 +46,16 @@ class AccountMenuSelector extends StatelessWidget {
               title: Text(context.tr(LocaleKeys.aboutApp), style: textStyle),
               onTap: () {
                 context.pop();
+              },
+            ),
+          ),
+          PopupMenuItem<Widget>(
+            child: ListTile(
+              leading: const Icon(Icons.logout, color: AppColors.gray),
+              title: Text(context.tr(LocaleKeys.signOut), style: textStyle),
+              onTap: () {
+                context.pop();
+                unawaited(GetIt.I<IAuthRepository>().signOut());
               },
             ),
           ),

@@ -11,6 +11,11 @@ abstract class AppPages {
       routes: const [],
     ),
     GoRoute(
+      name: Routes.login,
+      path: Paths.login,
+      builder: (context, state) => const VmProvider<LoginVm>(child: LoginPage()),
+    ),
+    GoRoute(
       name: Routes.review,
       path: Paths.reviewPattern,
       builder: (context, state) {

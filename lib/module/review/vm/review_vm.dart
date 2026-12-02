@@ -3,11 +3,11 @@ import 'package:injectable/injectable.dart';
 
 import '../../../common/service/clock.dart';
 import '../../../common/vm/base/base.dart';
+import '../../../data/auth/auth_repository.dart';
 import '../../../data/dataset/data_freshness.dart';
 import '../../../data/dataset/entity/customer.dart';
 import '../../../data/dataset/export_repository.dart';
 import '../../../data/file/file_service.dart';
-import '../../../data/local_storage/local_storage_service.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../../../data/review/entity/review_pack.dart';
 import '../../../data/review/review_repository.dart';
@@ -22,7 +22,7 @@ class ReviewVm extends ViewModel {
     @factoryParam this.customerId,
     this._exportRepository,
     this._reviewRepository,
-    this._localStorage,
+    this._auth,
     this._fileService,
     this._pdfBuilder,
     this._clock,
@@ -31,7 +31,7 @@ class ReviewVm extends ViewModel {
   final String? customerId;
   final IExportRepository _exportRepository;
   final IReviewRepository _reviewRepository;
-  final ILocalStorageService _localStorage;
+  final IAuthRepository _auth;
   final IFileService _fileService;
   final IReviewPdfBuilder _pdfBuilder;
   final IClock _clock;
@@ -174,7 +174,7 @@ class ReviewVm extends ViewModel {
     EasyDebounce.cancel(_debounceTag);
     _isApproving.value = true;
     try {
-      final approvedBy = await _accountManagerName();
+      final approvedBy = _auth.currentUser!.fullName;
       final approvedAt = _clock.now();
       final pdf = await _pdfBuilder.build(
         pack: review.pack,
@@ -249,7 +249,8 @@ class ReviewVm extends ViewModel {
       ).generate(customerId!);
       final draft = await _reviewRepository.createDraft(
         pack: pack,
-        accountManager: await _accountManagerName(),
+        // The account's owner, not whoever drafts it: AMs cover for each other.
+        accountManager: customer.value!.accountManager,
         openedAt: now,
       );
       _history.value = [draft, ..._history.value];
@@ -296,10 +297,6 @@ class ReviewVm extends ViewModel {
       _isSaving.value = false;
     }
   }
-
-  /// The AM picked in the list, falling back to the account owner in the CRM.
-  Future<String> _accountManagerName() async =>
-      await _localStorage.getSelectedAccountManager() ?? customer.value?.accountManager ?? '';
 
   static bool _needsCheck(ItemDecision decision) => !decision.acknowledged;
 }

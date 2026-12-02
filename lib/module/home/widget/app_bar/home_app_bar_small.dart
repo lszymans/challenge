@@ -122,6 +122,11 @@ class AccountMenuSheet extends StatelessWidget {
         children: [
           _SheetHeader(title: context.tr(LocaleKeys.account)),
           ListTile(
+            leading: const Icon(Icons.person),
+            title: Text(GetIt.I<IAuthRepository>().currentUser?.fullName ?? ''),
+            subtitle: Text(GetIt.I<IAuthRepository>().currentUser?.email ?? ''),
+          ),
+          ListTile(
             leading: const Icon(Icons.settings),
             title: Text(context.tr(LocaleKeys.settings)),
             onTap: () {
@@ -135,6 +140,14 @@ class AccountMenuSheet extends StatelessWidget {
             ),
             onTap: () {
               context.pop();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: Text(context.tr(LocaleKeys.signOut)),
+            onTap: () {
+              context.pop();
+              unawaited(GetIt.I<IAuthRepository>().signOut());
             },
           ),
           const SizedBox(height: AppDimens.spaceS),
