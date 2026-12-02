@@ -79,7 +79,7 @@ enum DataSource {
       'resolved_at',
       'csat_rating',
     },
-    dateColumns: ['created_at'],
+    dateColumns: ['created_at', 'first_response_at', 'resolved_at'],
   ),
   nps(
     fileName: 'nps_responses.csv',
@@ -113,7 +113,7 @@ enum DataSource {
       'applied_date',
       'invoice_id',
     },
-    dateColumns: ['received_date'],
+    dateColumns: ['received_date', 'applied_date'],
   ),
   arAging(
     fileName: 'ar_aging.csv',
@@ -136,7 +136,8 @@ enum DataSource {
   final String fileName;
   final Set<String> columns;
 
-  /// Columns used to find the latest date in the file ("data as of").
+  /// Event dates used to find the latest date in the file ("data as of"). Forward-looking dates
+  /// (due, renewal, term end) are deliberately excluded: they fall after the export date.
   final List<String> dateColumns;
 
   static DataSource? byName(String name) {

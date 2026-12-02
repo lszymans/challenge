@@ -75,22 +75,30 @@ class AppThemes {
     inputDecorationTheme: InputDecorationTheme(
       errorStyle: AppTypography.errorMediumS,
       helperStyle: AppTypography.errorMediumS,
+      labelStyle: AppTypography.defaultMediumM.copyWith(color: AppColors.neutral30),
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+        (states) => AppTypography.defaultBoldM.copyWith(
+          color: states.contains(WidgetState.focused) ? AppColors.orange : AppColors.neutral30,
+        ),
+      ),
       hintStyle: AppTypography.defaultM.copyWith(color: AppColors.neutral60),
       suffixStyle: AppTypography.defaultM.copyWith(color: AppColors.neutral40),
+      prefixIconColor: AppColors.neutral40,
+      suffixIconColor: AppColors.neutral40,
       filled: true,
-      fillColor: AppColors.neutral0,
+      fillColor: AppColors.inputFill,
       contentPadding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimens.textFieldRadius),
         borderSide: const BorderSide(
-          color: AppColors.neutral20,
+          color: AppColors.neutral90,
           width: AppDimens.textFieldBorderWidth,
         ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimens.textFieldRadius),
         borderSide: const BorderSide(
-          color: AppColors.neutral20,
+          color: AppColors.neutral90,
           width: AppDimens.textFieldBorderWidth,
         ),
       ),
@@ -115,6 +123,42 @@ class AppThemes {
           width: AppDimens.textFieldBorderWidth,
         ),
       ),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: AppColors.orange,
+      selectionColor: AppColors.orange.withValues(alpha: 0.4),
+      selectionHandleColor: AppColors.orange,
+    ),
+    // `primary` is black in this theme, so controls that default to it need explicit colors.
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: AppColors.orange),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) return AppColors.neutral0;
+        return states.contains(WidgetState.disabled) ? AppColors.neutral60 : null;
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        final disabled = states.contains(WidgetState.disabled);
+        if (states.contains(WidgetState.selected)) {
+          // Dimmed, but still clearly "on" in read-only (approved) reviews.
+          return disabled ? AppColors.orange.withValues(alpha: 0.6) : AppColors.orange;
+        }
+        return disabled ? AppColors.inputFill : null;
+      }),
+      trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) return AppColors.transparent;
+        return states.contains(WidgetState.disabled) ? AppColors.neutral60 : null;
+      }),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith((states) {
+        if (!states.contains(WidgetState.selected)) return null;
+        return states.contains(WidgetState.disabled)
+            ? AppColors.orange.withValues(alpha: 0.6)
+            : AppColors.orange;
+      }),
+      checkColor: const WidgetStatePropertyAll(AppColors.neutral0),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: AppStyles.elevatedButtonL,

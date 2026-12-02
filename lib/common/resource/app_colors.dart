@@ -25,6 +25,8 @@ class AppColors {
   static const Color neutral90 = Color(0xFF8C8C8C);
   static const Color neutral100 = Color(0xFF000000);
 
+  static const Color inputFill = Color(0xFF2A2C31);
+
   static const Color error = Color(0xFFD4213D);
   static const Color error2 = Color(0xFFFFB3B7);
 

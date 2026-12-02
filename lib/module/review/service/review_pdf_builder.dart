@@ -68,10 +68,13 @@ class ReviewPdfBuilder implements IReviewPdfBuilder {
   }) async {
     final date = DateFormat('MMMM d, yyyy', 'en_US');
     final content = customerFacingContent(pack, decisions);
+    final theme = await _loadTheme();
+    // The built-in offline font has no arrow glyph.
+    String printable(String text) => _theme == null ? text.replaceAll('→', '->') : text;
     final doc = pw.Document(title: 'Business review: ${pack.customerName}', author: accountManager)
       ..addPage(
         pw.MultiPage(
-          theme: await _loadTheme(),
+          theme: theme,
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(40),
           header: (context) => context.pageNumber == 1
@@ -108,7 +111,7 @@ class ReviewPdfBuilder implements IReviewPdfBuilder {
             for (final section in content) ...[
               pw.Header(level: 1, text: customerSectionTitle(section.kind)),
               for (final line in section.lines)
-                pw.Bullet(text: line, style: const pw.TextStyle(fontSize: 11)),
+                pw.Bullet(text: printable(line), style: const pw.TextStyle(fontSize: 11)),
               pw.SizedBox(height: 8),
             ],
           ],
@@ -127,6 +130,8 @@ class ReviewPdfBuilder implements IReviewPdfBuilder {
         bold: await PdfGoogleFonts.notoSansBold(),
         italic: await PdfGoogleFonts.notoSansItalic(),
         boldItalic: await PdfGoogleFonts.notoSansBoldItalic(),
+        // Noto Sans has no arrows (used in contract history); the math font does.
+        fontFallback: [await PdfGoogleFonts.notoSansMathRegular()],
       );
       return _theme = theme;
     } catch (_) {
