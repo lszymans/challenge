@@ -10,5 +10,16 @@ abstract class AppPages {
       builder: (context, state) => const VmProvider<HomeVm>(child: HomePage()),
       routes: const [],
     ),
+    GoRoute(
+      name: Routes.review,
+      path: Paths.reviewPattern,
+      builder: (context, state) {
+        final customerId = state.pathParameters['customerId']!;
+        return VmProvider<ReviewVm>(
+          create: () => GetIt.I<ReviewVm>(param1: customerId),
+          child: const ReviewPage(),
+        );
+      },
+    ),
   ];
 }

@@ -7,10 +7,6 @@ class _HomeBodySmall extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints.expand(),
-      color: AppColors.black,
-      child: Center(child: Text('$selectedTabIndex')),
-    );
+    return _HomeTabContent(tabIndex: selectedTabIndex);
   }
 }

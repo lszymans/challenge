@@ -1,0 +1,16 @@
+contact_id,customer_id,first_name,last_name,email,role,status
+P5308,C1159,Maria,Ruiz,maria.ruiz@highmoorcreative.example,Account admin,active
+P5309,C1159,Grace,Duarte,grace.duarte@highmoorcreative.example,Billing contact,active
+P5310,C1159,Leo,Lowell,leo.lowell@highmoorcreative.example,Executive sponsor,active
+P5313,C1161,Felix,Whitlock,felix.whitlock@delacroixjessopco.example,Account admin,active
+P5314,C1161,Ethan,Whitfield,ethan.whitfield@delacroixjessopco.example,Billing contact,active
+P5315,C1161,Anders,Kowalczyk,anders.kowalczyk@delacroixjessopco.example,Executive sponsor,active
+P5526,C1273,Noah,Castellano,noah.castellano@jessoporwellagency.example,Account admin,active
+P5527,C1273,Joel,Okafor,joel.okafor@jessoporwellagency.example,Billing contact,active
+P5528,C1273,Leo,Finch,leo.finch@jessoporwellagency.example,Executive sponsor,active
+P5671,C1348,Bianca,Lowell,bianca.lowell@ellerylegal.example,Account admin,active
+P5672,C1348,Marcus,Castell,marcus.castell@ellerylegal.example,Billing contact,active
+P5673,C1348,Priya,Voss,priya.voss@ellerylegal.example,Executive sponsor,active
+P5756,C1394,Clara,Castellano,clara.castellano@northgatetechnologyser.example,Account admin,active
+P5757,C1394,Noah,Crane,noah.crane@northgatetechnologyser.example,Billing contact,active
+P5758,C1394,Chloe,Mbeki,chloe.mbeki@northgatetechnologyser.example,Executive sponsor,active

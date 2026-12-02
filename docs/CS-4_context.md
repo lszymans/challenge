@@ -99,7 +99,7 @@ Not needed: leads, marketing, P&L, payroll, vendor bills, people, deal notes, pr
 - **Jessop & Orwell Agency (C1273, Enterprise):** INV-25784 for $62,688 is "overdue", 36 days past due, but a $62,688 payment from "Jessop & Orwell Agency" arrived 2026-10-17, unapplied. Name matching on "Jessop" alone also hits **Delacroix, Jessop & Co (C1161)**, which has its own overdue invoice, so match on amount + full name.
 - Achebe + Pemberton (C1505): $8,000 implementation invoice open, matching $8,000 receipt unapplied. Kingsway (C1469): two $5,100 overdue invoices, one unapplied $5,100 receipt.
 - 8 Enterprise accounts have overdue invoices: C1264, C1154, C1273, C1073, C1161, C1316, C1361, C1282.
-- `written_off` invoices can still carry a paid_date (e.g. Ellery Legal INV-24416).
+- All 144 `written_off` invoices (all card) carry a `paid_date` exactly 150 days after issue. This is the automatic card write-off date (collections policy), not a payment. It is inferred, not documented (e.g. Ellery Legal INV-24416).
 
 **Support data**
 - **23% of tickets have no category** and tags can be wrong (a cancellation request is tagged "Billing").
@@ -125,7 +125,7 @@ Not needed: leads, marketing, P&L, payroll, vendor bills, people, deal notes, pr
 |---|---|---|
 | Straightforward | **Highmoor Creative (C1159)**, Enterprise, $73,248 ARR, 58 seats, AM Drummond, renewal 2027-09-06 | ~83% utilisation, all features on, Xero, invoices paid on time, NPS 9–10 across 5 surveys, 6 benign tickets (one multi-entity "new office in Calgary" ask that the plan already covers, one invite-link bug) |
 | Overdue invoice | **Jessop & Orwell Agency (C1273)**, Enterprise, $62,688, AM Sinclair, renewal 2027-08-26 | INV-25784 "overdue" 36 days, yet a matching unapplied payment arrived 2026-10-17 → must show "Overdue per records as of 2026-10-31; confirm with Finance" plus the payment evidence. Also NPS 5, 5 and only ~54% utilisation. (Backup: Glover Strategy C1316, real overdue + usage collapse + renewal in 6 weeks) |
-| Records disagree / incomplete | **Ellery Legal (C1348)**, Enterprise, $70,080, AM Yardley | CRM says active, renewed to 2027-06-16, healthy usage, but ticket T880410 (2026-08-16, tagged *Billing*, status *solved*) says "we're done, cancel the account and do not renew us in March" (the renewal is in June). A later ticket reports an acquisition and a change of account owner. No NPS at all. Past invoice written off with a paid date. (Backup: Northgate Technology C1394, Enterprise below min seats + contradictory tickets) |
+| Records disagree / incomplete | **Ellery Legal (C1348)**, Enterprise, $70,080, AM Yardley | CRM says active, renewed to 2027-06-16, healthy usage, but ticket T880410 (2026-08-16, tagged *Billing*, status *solved*) says "we're done, cancel the account and do not renew us in March" (the renewal is in June). A later ticket reports an acquisition and a change of account owner. No NPS at all. Past card invoice written off. (Backup: Northgate Technology C1394, Enterprise below min seats + contradictory tickets) |
 
 ## 7. Sizing the target
 

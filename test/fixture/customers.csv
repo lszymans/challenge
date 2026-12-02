@@ -1,0 +1,6 @@
+customer_id,name,website,industry,country,employees,plan,status,signup_date,churn_date,churn_reason,billing_frequency,payment_method,current_seats,current_arr,renewal_date,account_manager,acquisition_channel,accounting_integration
+C1159,Highmoor Creative,highmoorcreative.example,Marketing or creative agency,United States,199,Enterprise,active,2021-09-06,,,annual,ach,58,73248,2027-09-06,Hannah Drummond,,Xero
+C1161,"Delacroix, Jessop & Co",delacroixjessopco.example,Law firm,United States,125,Enterprise,active,2021-09-09,,,annual,check,28,41568,2027-09-09,Maria Yardley,,Xero
+C1273,Jessop & Orwell Agency,jessoporwellagency.example,Marketing or creative agency,United States,353,Enterprise,active,2022-08-26,,,annual,ach,48,62688,2027-08-26,Nadia Sinclair,,Xero
+C1348,Ellery Legal,ellerylegal.example,Law firm,Canada,422,Enterprise,active,2023-06-17,,,quarterly,card,55,70080,2027-06-17,Maria Yardley,organic_search,QuickBooks Online
+C1394,Northgate Technology Services,northgatetechnologyser.example,IT services firm,United States,182,Enterprise,active,2024-05-27,,,quarterly,ach,16,28896,2027-05-27,Hannah Drummond,organic_search,Xero

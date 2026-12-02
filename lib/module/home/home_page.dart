@@ -7,6 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/resource/resources.dart';
 import '../../common/vm/base/base.dart';
 import '../../common/widget/layout/responsive_widget_builder.dart';
+import '../data_import/data_import_page.dart';
+import '../data_import/vm/data_import_vm.dart';
+import '../review_list/review_list_page.dart';
+import '../review_list/vm/review_list_vm.dart';
 import 'vm/home_vm.dart';
 import 'widget/account_menu_selector.dart';
 import 'widget/language_selector.dart';
@@ -18,6 +22,7 @@ part 'widget/app_bar/home_app_bar_small.dart';
 part 'widget/body/home_body_large.dart';
 part 'widget/body/home_body_medium.dart';
 part 'widget/body/home_body_small.dart';
+part 'widget/body/home_tab_content.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

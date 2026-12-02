@@ -19,14 +19,14 @@ class AppNavigationBar extends StatelessWidget {
       onDestinationSelected: onTabSelected,
       destinations: [
         NavigationDestination(
-          icon: const Icon(Icons.home, color: AppColors.gray),
-          selectedIcon: const Icon(Icons.home, color: AppColors.white),
-          label: context.tr(LocaleKeys.menuHome),
+          icon: const Icon(Icons.fact_check, color: AppColors.gray),
+          selectedIcon: const Icon(Icons.fact_check, color: AppColors.white),
+          label: context.tr(LocaleKeys.menuReviews),
         ),
         NavigationDestination(
-          icon: const Icon(Icons.people, color: AppColors.gray),
-          selectedIcon: const Icon(Icons.people, color: AppColors.white),
-          label: context.tr(LocaleKeys.menuTeam),
+          icon: const Icon(Icons.upload_file, color: AppColors.gray),
+          selectedIcon: const Icon(Icons.upload_file, color: AppColors.white),
+          label: context.tr(LocaleKeys.menuDataImport),
         ),
       ],
     );

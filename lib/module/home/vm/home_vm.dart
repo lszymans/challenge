@@ -11,6 +11,8 @@ class HomeVm extends ViewModel {
     unawaited(_reloadCurrentTabIndex());
   }
 
+  static const reviewsTab = 0;
+  static const dataImportTab = 1;
   static const tabCount = 2;
 
   final ILocalStorageService _localStorageRepo;

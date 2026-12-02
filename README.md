@@ -1,15 +1,147 @@
-# challenge
+# CS-4 Business Review Pack (Ledgerline)
 
-Flutter project.
+A Flutter web app that drafts a business review for one customer from the weekly CSV
+exports, lets the Account Manager (AM) check and edit it, and saves the approved,
+customer-facing version as a PDF. Background and requirements: [docs/CS-4_context.md](docs/CS-4_context.md).
 
-## Build Runner
+How it works:
 
+1. **Monday refresh** (Data import tab): one person uploads the 9 CSV exports. Files are
+   recognised by their columns. The export is saved to Supabase (Storage bucket `exports`, table
+   `data_exports`) and shared by every AM.
+2. **Reviews tab**: the AM picks their name and a customer. Enterprise accounts are listed first.
+3. **Review page**: a rule-based draft is created (no AI, nothing leaves Ledgerline) and
+   saved as a draft in `business_reviews`. Every statement links to the records behind it.
+   Billing and sensitive-ticket items are internal by default and must be ticked "I checked
+   the evidence" before approval.
+4. **Approve**: a PDF with only the items the AM kept is stored in the `review-reports` bucket
+   and downloaded. The time from opening the pack to approval is recorded.
+
+## Setup on a fresh clone
+
+Requirements: [FVM](https://fvm.app) (Flutter 3.50.1 is pinned in `.fvmrc`), the
+[Supabase CLI](https://supabase.com/docs/guides/cli) and Docker (for local Supabase).
+
+```bash
+fvm install
+fvm flutter pub get
 fvm dart run build_runner build --delete-conflicting-outputs
+```
 
-fvm flutter pub run build_runner build --delete-conflicting-outputs
+### Environment (`env.env`, not committed)
 
-## Translations
+Create `env.env` in the project root:
 
+```dotenv
+# Local Supabase: `supabase status` prints both values.
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxx
+# Optional, stage only: treat this date (yyyy-MM-dd) as today, so the staleness rules can be
+# shown against the data room's as-of date (2026-10-31). Leave it out in production.
+SIMULATED_TODAY=2026-11-02
+```
+
+Use only the publishable (anon) key in the app. Never put the secret or service-role key in
+`env.env`, because the file is bundled into the web build.
+
+### Supabase
+
+Local development:
+
+```bash
+supabase start      # applies supabase/migrations and supabase/seed.sql
+supabase db reset   # rebuild the local database from the committed files
+```
+
+New, empty remote development project:
+
+```bash
+supabase link --project-ref <ref>
+./supabase/rebuild-dev.sh   # pushes migrations + seed, deploys Edge Functions (none yet)
+```
+
+`rebuild-dev.sh` never resets a database. If the linked project already has migrations, it
+stops unless you pass `--force`, in which case it pushes only pending migrations.
+
+> **Warning: no login yet.** The RLS policies in
+> `supabase/migrations/20261202000000_init_cs4.sql` give the `anon` role read/write access to
+> the exports and reviews. That is acceptable only for local or dev use with the fictional
+> data room. Add Supabase Auth and per-user policies before any real deployment.
+
+### Run
+
+```bash
+fvm flutter run -d chrome -t lib/main_stage.dart   # stage
+fvm flutter run -d chrome -t lib/main_prod.dart    # prod
+```
+
+To try it with the data room, open **Data import** and upload these files from
+`input/ledgerline-data-room/`:
+`customers/customers.csv`, `customers/contacts.csv`, `customers/contracts.csv`,
+`product/usage_monthly.csv`, `support/tickets.csv`, `support/nps_responses.csv`,
+`finance/invoices.csv`, `finance/payments.csv`, `finance/ar_aging.csv`.
+
+Suggested accounts: Highmoor Creative (C1159, Hannah Drummond) is a straightforward account.
+Jessop & Orwell Agency (C1273, Nadia Sinclair) has an "overdue" invoice with a matching payment
+that hasn't been applied in the ledger. Ellery Legal (C1348, Maria Yardley) has records that
+disagree.
+
+## Tests
+
+```bash
+fvm dart analyze lib test
+fvm flutter test
+```
+
+`test/module/review/service/review_generator_data_room_test.dart` runs the generator over all
+396 active customers in `input/`.
+
+`test/integration/supabase_flow_test.dart` runs import → draft → approve → download against a
+running local Supabase. It is skipped unless you set its variables:
+
+```bash
+SUPABASE_IT_URL=http://127.0.0.1:54321 SUPABASE_IT_KEY=<publishable key> \
+  fvm flutter test test/integration/supabase_flow_test.dart
+```
+
+The integration test writes a real export and reviews into the database it targets.
+
+## Assumptions and uncertain definitions
+
+The UI shows these under "How these numbers were built" for each section.
+
+- `active_users` is not defined in the data room. Utilisation = active users ÷ licensed seats,
+  as exported.
+- `invoices_sent` / `payments_collected_usd` are assumed to be the customer's own billing run
+  through Ledgerline ("value delivered"). Time to payment for the customer's own clients is
+  not in any export. Only Ledgerline's invoices to the customer are.
+- Ticket `pending` is read as "waiting on the customer". Open and pending both count as
+  unresolved.
+- The Enterprise first-response SLA uses business hours (Mon–Fri 8:00–18:00 US Central, the
+  ticket timezone). There is no holiday calendar, so the result is approximate.
+- For `written_off` invoices, `paid_date` is read as the write-off date: in the data room it
+  is always issue date + 150 days, matching the automatic card write-off rule. This is
+  inferred, not documented.
+- Invoice status is shown as recorded in the ledger. Cash application lags 3–5 working days,
+  so overdue items always read "Overdue per records as of [date]; confirm with Finance before
+  raising". Unapplied receipts are matched to a customer by invoice number in the memo, or by
+  full normalised payer name and amount, and shown as "possible match", never as settled.
+- Sensitive ticket signals (cancellation, legal, data exposure, chargeback, ownership change)
+  and expansion signals are keyword rules on the ticket text. They are prompts for the AM to
+  check, and tickets can be mis-tagged or contradict the CRM.
+- Pack text and the PDF are in English (customer-facing content). The UI is translated (en, pl).
+
+## Project tooling
+
+### Build Runner
+
+```bash
+fvm dart run build_runner build --delete-conflicting-outputs
+```
+
+### Translations
+
+```bash
 fvm flutter pub run easy_localization:generate -S assets/translations -O lib/common/resource/l10n
-
 fvm flutter pub run easy_localization:generate -S assets/translations -O lib/common/resource/l10n -o locale_keys.g.dart -f keys
+```

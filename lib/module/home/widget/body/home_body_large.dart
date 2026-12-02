@@ -19,10 +19,7 @@ class _HomeBodyLarge extends StatelessWidget {
         ),
         const VerticalDivider(thickness: 1, width: 1),
         Expanded(
-          child: ColoredBox(
-            color: AppColors.gray,
-            child: Center(child: Text('$selectedTabIndex')),
-          ),
+          child: _HomeTabContent(tabIndex: selectedTabIndex),
         ),
       ],
     );

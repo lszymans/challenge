@@ -20,12 +20,12 @@ class AppNavigationRail extends StatelessWidget {
       extended: true,
       destinations: [
         NavigationRailDestination(
-          icon: const Icon(Icons.home),
-          label: Text(context.tr(LocaleKeys.menuHome)),
+          icon: const Icon(Icons.fact_check),
+          label: Text(context.tr(LocaleKeys.menuReviews)),
         ),
         NavigationRailDestination(
-          icon: const Icon(Icons.people),
-          label: Text(context.tr(LocaleKeys.menuTeam)),
+          icon: const Icon(Icons.upload_file),
+          label: Text(context.tr(LocaleKeys.menuDataImport)),
         ),
       ],
     );

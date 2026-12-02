@@ -1,0 +1,75 @@
+ticket_id,created_at,customer_id,customer_name,requester_name,requester_email,channel,subject,body,category,priority,assignee,first_response_at,status,resolved_at,csat_rating
+T880031,2026-07-04 13:47,C1161,"Delacroix, Jessop & Co",Jonas Okafor,jonas.okafor@delacroixjessopco.example,web form,help me understand,Can tracking categories in Xero be set from Ledgerline? We track revenue by department.,How-to,low,Nico Thackeray,2026-07-06 08:53,solved,2026-07-07 10:58,4
+T880082,2026-07-10 08:49,C1273,Jessop & Orwell Agency,Milan Quill,milan.quill@jessoporwellagency.example,email,URGENT,"Hi team,
+
+Payments synced to our accounting software are posting to the wrong bank account. Everything is landing in the savings account rather than the operating account, even though the mapping clearly says operating.
+
+Milan",Bug,normal,Dev Malhotra,2026-07-10 08:21,solved,2026-07-10 17:37,
+T880136,2026-07-16 08:31,C1161,"Delacroix, Jessop & Co",Amara Hartwell,amara.hartwell@delacroixjessopco.example,web form,Issue,"Hi team,
+
+Getting a 500 error whenever I try to apply a credit note to an open invoice. Tried different invoices and different credit notes, same result.",,normal,Dev Malhotra,2026-07-16 12:36,solved,2026-07-17 15:18,
+T880164,2026-07-17 18:55,C1394,Northgate Technology Services,Yasmin Ruiz,yasmin.ruiz@northgatetechnologyser.example,web form,need advice,Hi there - Moved from monthly to annual mid-cycle. Did we lose the unused part of the month or was it credited against the annual price? The annual invoice total seems higher than the listed price minus anything.,Billing,low,Ana Duarte,2026-07-20 08:04,solved,2026-07-21 13:00,
+T880201,2026-07-22 00:39,C1161,"Delacroix, Jessop & Co",Anika Bramwell,anika.bramwell@delacroixjessopco.example,web form,Re: Fw: Re:,"Hi team,
+
+Payment terms: will the due dates and terms we set per client in Ledgerline carry over to QuickBooks, or will QuickBooks apply its own defaults?",How-to,high,Nico Thackeray,2026-07-22 08:40,pending,,
+T880247,2026-07-27 20:58,C1348,Ellery Legal,Harriet Malhotra,harriet.malhotra@ellerylegal.example,email,Logo blurry on PDFs,"Hi,
+
+the logo looks fuzzy when we export invoices to pdf. uploaded a png, 400px wide. is there a recommended size?
+
+Harriet",How-to,normal,Harriet Hume,2026-07-28 12:43,solved,2026-08-04 15:22,
+T880350,2026-08-10 08:41,C1273,Jessop & Orwell Agency,Renee Ingram,renee.ingram@jessoporwellagency.example,email,URGENT,"what permissions does ledgerline ask for when connecting xero? IT wants a list before approving
+
+Renee",How-to,normal,Harriet Hume,2026-08-10 08:35,solved,2026-08-10 12:22,
+T880410,2026-08-16 11:58,C1348,Ellery Legal,Marcus Castell,marcus.castell@ellerylegal.example,chat,cancel,"Hi,
+
+we're done. cancel the account and do not renew us in march. three months of the accounting sync dropping payments is enough",Billing,normal,Dev Malhotra,2026-08-17 11:14,solved,2026-08-17 11:14,1
+T880459,2026-08-21 15:46,C1159,Highmoor Creative,Kofi Mercer,kofi.mercer@highmoorcreative.example,email,ticket,"Hi team,
+
+Team invites: the link in the invitation goes to a 'page not found'. Tried inviting two new starters, both hit the same thing.",,normal,Ethan Finch,2026-08-21 15:42,solved,2026-08-23 15:21,
+T880494,2026-08-26 16:04,C1161,"Delacroix, Jessop & Co",Signe Holloway,signe.holloway@delacroixjessopco.example,email,Help,"Creating a project from a template copies the name and settings but none of the tasks. Templates are pretty pointless without them.
+
+Signe",,low,Dev Malhotra,2026-08-26 16:59,solved,2026-08-27 15:54,
+T880526,2026-08-31 12:14,C1394,Northgate Technology Services,Clara Castellano,clara.castellano@northgatetechnologyser.example,email,Unused retainer hours,"Hello,
+
+If a client doesn't use all their retainer hours in a month, can the leftover hours roll into the next period automatically, or is that something we do manually each time?",How-to,normal,Nico Thackeray,2026-08-31 12:57,solved,2026-09-04 11:45,5
+T880637,2026-09-11 15:38,C1159,Highmoor Creative,Marcus Tavish,marcus.tavish@highmoorcreative.example,email,shortcuts,"Hello,
+
+are there any keyboard shortcuts? would save me a lot of clicking",How-to,low,Nico Thackeray,2026-09-11 15:01,solved,2026-09-11 16:47,5
+T880638,2026-09-11 16:13,C1161,"Delacroix, Jessop & Co",Yasmin Abara,yasmin.abara@delacroixjessopco.example,email,Couple of things,"Hi,
+
+Payment status on a milestone invoice reads Paid, but the amount received is about 300 less than billed. I'm guessing it's card processing fees being netted off? If so, how do I show the invoice as fully settled without it looking like the client underpaid?
+
+Yasmin",Billing,normal,Ana Duarte,2026-09-11 16:27,solved,2026-09-15 16:27,
+T880659,2026-09-14 12:47,C1348,Ellery Legal,Greta Ellery,greta.ellery@ellerylegal.example,email,Support,"Hi there - how do i add a second contact at a client so both people get the invoice email
+
+Greta",How-to,normal,Nico Thackeray,2026-09-14 12:18,solved,2026-09-17 12:00,
+T880741,2026-09-22 22:05,C1394,Northgate Technology Services,Noah Crane,noah.crane@northgatetechnologyser.example,email,Before we renew,"Hi there - Our two founders are parting ways and the business is being split into two firms with roughly half the clients each. Could you help us set up a second account and move the relevant clients and their history across? We realise this is a bigger job, so let us know if there's a cost.",Account change,normal,Ethan Finch,2026-09-23 08:45,solved,2026-09-23 13:55,
+T880778,2026-09-27 17:05,C1394,Northgate Technology Services,Amara Mott,amara.mott@northgatetechnologyser.example,email,(no subject),"We're a 6-person consultancy and money is tight this quarter. The upgrade charge was more than expected. Could it be split, or deferred to our regular renewal date instead of taking it now?",Billing,low,Ana Duarte,2026-09-28 08:45,solved,2026-09-28 15:06,
+T880829,2026-10-02 22:27,C1273,Jessop & Orwell Agency,Joel Okafor,joel.okafor@jessoporwellagency.example,email,ASAP please,Small request: our company name has an ampersand that shows up garbled on some invoices. Could you change it to the word 'and' on the account so it displays cleanly everywhere?,Account change,normal,Ethan Finch,2026-10-05 08:59,solved,2026-10-06 17:13,5
+T880836,2026-10-05 10:01,C1159,Highmoor Creative,Harriet Duarte,harriet.duarte@highmoorcreative.example,email,help needed!!,"Morning,
+
+Adding a new office in Calgary. Same company, same tax registration, but they want their own invoice numbering prefix and their own logo variant on the client portal. Can that be configured as a branch under us?",Account change,normal,Nico Thackeray,2026-10-05 10:10,solved,2026-10-16 14:41,5
+T880848,2026-10-06 13:37,C1159,Highmoor Creative,Maria Ruiz,maria.ruiz@highmoorcreative.example,email,Following up,"A departing employee has 30-odd clients assigned to her. Can I hand all of them to another account manager in one go instead of one at a time?
+
+Maria",How-to,high,Harriet Hume,2026-10-06 15:22,solved,2026-10-11 14:38,
+T880860,2026-10-07 23:55,C1348,Ellery Legal,Bianca Eastman,bianca.eastman@ellerylegal.example,email,Re: Re: Re: Fwd:,"Hello,
+
+Moved the due date on an invoice that's already gone out. Does the client get told automatically or should I resend it?",,normal,Ana Duarte,2026-10-08 10:01,solved,2026-10-09 11:24,5
+T880891,2026-10-12 19:07,C1159,Highmoor Creative,Quentin Eastman,quentin.eastman@highmoorcreative.example,web form,Re: Re:,"Morning,
+
+Our year-end audit is next week and the auditors spotted that an invoice paid in December shows a paid date in January in Ledgerline. Is the paid date taken from when the client paid or when the funds settled? We need to know which to rely on.
+
+Quentin",,normal,Ana Duarte,2026-10-13 09:33,solved,2026-10-14 17:09,5
+T880933,2026-10-18 13:56,C1348,Ellery Legal,Ingrid Nakamura,ingrid.nakamura@ellerylegal.example,email,Is this possible?,The partial charge was $212.50 and our approver signed off on $200 based on your pricing page. What accounts for the extra?,Bug,normal,Ana Duarte,2026-10-19 12:32,solved,2026-10-20 17:14,
+T880972,2026-10-23 08:10,C1159,Highmoor Creative,Ian Yates,ian.yates@highmoorcreative.example,email,Re: Fw: Re:,need to change our invoice number format mid year. auditors are fine with it but will the old invoices get renumbered?? really hope not,Billing,normal,Ana Duarte,2026-10-23 08:55,solved,2026-10-23 12:55,5
+T880996,2026-10-27 08:52,C1161,"Delacroix, Jessop & Co",Kofi Vance,kofi.vance@delacroixjessopco.example,chat,need some help pls,"Hello,
+
+Our logo has vanished from every invoice PDF since yesterday. It still shows in the settings preview, but the downloaded file has a blank box where it should be.
+
+Kofi",Bug,normal,Ana Duarte,2026-10-27 12:03,pending,,
+T881022,2026-10-29 11:16,C1348,Ellery Legal,Noah Jessop,noah.jessop@ellerylegal.example,email,Re: Follow up,"Hi team,
+
+Following our acquisition, the parent company's IT group needs to become the account owner. They'll reach out separately to confirm. Please keep our current admin as an admin.
+
+Noah",Account change,normal,Ethan Finch,2026-10-29 11:10,solved,2026-10-31 12:10,5
+T881039,2026-10-31 09:04,C1161,"Delacroix, Jessop & Co",Pablo Kessler,pablo.kessler@delacroixjessopco.example,email,Question about latest invoice,"Sorry if I'm misreading this. INV-25834 seems to include 3 seats for people who left the practice in the spring. I'm fairly sure I deactivated them at the time, but I'm not the most technical. I'll hold off paying until someone can confirm, hope that's ok.",How-to,normal,Ana Duarte,2026-11-02 08:00,solved,2026-11-02 08:00,

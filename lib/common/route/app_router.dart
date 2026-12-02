@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../module/error/page_not_found_page.dart';
 import '../../module/home/home_page.dart';
 import '../../module/home/vm/home_vm.dart';
+import '../../module/review/review_page.dart';
+import '../../module/review/vm/review_vm.dart';
 import '../vm/base/base.dart';
 import 'router_middleware.dart';
 

@@ -1,0 +1,243 @@
+import 'package:challenge/common/service/clock.dart';
+import 'package:challenge/data/dataset/export_repository.dart';
+import 'package:challenge/data/file/file_service.dart';
+import 'package:challenge/data/local_storage/local_storage_service.dart';
+import 'package:challenge/data/review/entity/business_review.dart';
+import 'package:challenge/data/review/entity/review_pack.dart';
+import 'package:challenge/data/review/review_repository.dart';
+import 'package:challenge/module/review/service/review_pdf_builder.dart';
+import 'package:challenge/module/review/vm/review_vm.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helper/fixtures.dart';
+
+class _MockExports extends Mock implements IExportRepository {}
+
+class _MockReviews extends Mock implements IReviewRepository {}
+
+class _MockStorage extends Mock implements ILocalStorageService {}
+
+class _MockFiles extends Mock implements IFileService {}
+
+class _MockPdf extends Mock implements IReviewPdfBuilder {}
+
+class _FixedClock implements IClock {
+  _FixedClock(this.value);
+
+  DateTime value;
+
+  @override
+  DateTime now() => value;
+}
+
+BusinessReview _draftFrom(ReviewPack pack, DateTime openedAt) => BusinessReview(
+  id: 'rev-1',
+  customerId: pack.customerId,
+  customerName: pack.customerName,
+  accountManager: 'Nadia Sinclair',
+  exportId: pack.exportId,
+  status: ReviewStatus.draft,
+  pack: pack,
+  decisions: const {},
+  amNotes: '',
+  openedAt: openedAt,
+  approvedAt: null,
+  approvedBy: null,
+  pdfPath: null,
+  createdAt: openedAt,
+);
+
+void main() {
+  late _MockExports exports;
+  late _MockReviews reviews;
+  late _MockStorage storage;
+  late _MockFiles files;
+  late _MockPdf pdf;
+  late _FixedClock clock;
+
+  setUpAll(() {
+    registerFallbackValue(Uint8List(0));
+    registerFallbackValue(
+      ReviewPack(
+        customerId: '',
+        customerName: '',
+        exportId: '',
+        exportDate: DateTime(2026),
+        generatedAt: DateTime(2026),
+        sections: const [],
+      ),
+    );
+    registerFallbackValue(
+      _draftFrom(
+        ReviewPack(
+          customerId: '',
+          customerName: '',
+          exportId: '',
+          exportDate: DateTime(2026),
+          generatedAt: DateTime(2026),
+          sections: const [],
+        ),
+        DateTime(2026),
+      ),
+    );
+  });
+
+  setUp(() {
+    exports = _MockExports();
+    reviews = _MockReviews();
+    storage = _MockStorage();
+    files = _MockFiles();
+    pdf = _MockPdf();
+    clock = _FixedClock(DateTime(2026, 11, 2, 10));
+
+    final fixtures = loadFixtures();
+    when(() => exports.loadLatest()).thenAnswer(
+      (_) async => LoadedExport(export: fixtures.export, dataset: fixtures.dataset),
+    );
+    when(() => reviews.listForCustomer(any())).thenAnswer((_) async => []);
+    when(
+      () => reviews.createDraft(
+        pack: any(named: 'pack'),
+        accountManager: any(named: 'accountManager'),
+        openedAt: any(named: 'openedAt'),
+      ),
+    ).thenAnswer(
+      (inv) async => _draftFrom(
+        inv.namedArguments[#pack] as ReviewPack,
+        inv.namedArguments[#openedAt] as DateTime,
+      ),
+    );
+    when(() => storage.getSelectedAccountManager()).thenAnswer((_) async => 'Nadia Sinclair');
+  });
+
+  ReviewVm createVm() => ReviewVm('C1273', exports, reviews, storage, files, pdf, clock);
+
+  Future<ReviewVm> readyVm() async {
+    final vm = createVm()..load();
+    await pumpEventQueue();
+    expect(vm.phase.value, ReviewPhase.ready);
+    return vm;
+  }
+
+  test('drafts a pack and stores it as a draft', () async {
+    final vm = await readyVm();
+
+    expect(vm.pack.value!.customerId, 'C1273');
+    verify(
+      () => reviews.createDraft(
+        pack: any(named: 'pack'),
+        accountManager: 'Nadia Sinclair',
+        openedAt: DateTime(2026, 11, 2, 10),
+      ),
+    ).called(1);
+  });
+
+  test('cannot approve until every flagged item is acknowledged', () async {
+    final vm = await readyVm();
+    final flagged = vm.pendingChecks.value;
+
+    expect(flagged, isNotEmpty);
+    expect(vm.canApprove.value, isFalse);
+
+    // Excluding is not enough: the item still needs the AM's check.
+    vm.setIncluded(flagged.first, included: false);
+    expect(vm.canApprove.value, isFalse);
+
+    for (final item in flagged) {
+      vm.setAcknowledged(item, acknowledged: true);
+    }
+    expect(vm.pendingChecks.value, isEmpty);
+    expect(vm.canApprove.value, isTrue);
+  });
+
+  test('approving builds the PDF from decisions, stores it and records review time', () async {
+    final vm = await readyVm();
+    for (final item in vm.pendingChecks.value) {
+      vm.setAcknowledged(item, acknowledged: true);
+    }
+    clock.value = DateTime(2026, 11, 2, 10, 18);
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    when(
+      () => pdf.build(
+        pack: any(named: 'pack'),
+        decisions: any(named: 'decisions'),
+        accountManager: any(named: 'accountManager'),
+        approvedAt: any(named: 'approvedAt'),
+      ),
+    ).thenAnswer((_) async => bytes);
+    when(
+      () => reviews.approve(
+        review: any(named: 'review'),
+        decisions: any(named: 'decisions'),
+        amNotes: any(named: 'amNotes'),
+        pdfBytes: any(named: 'pdfBytes'),
+        approvedBy: any(named: 'approvedBy'),
+        approvedAt: any(named: 'approvedAt'),
+      ),
+    ).thenAnswer((inv) async {
+      final review = inv.namedArguments[#review] as BusinessReview;
+      return BusinessReview(
+        id: review.id,
+        customerId: review.customerId,
+        customerName: review.customerName,
+        accountManager: review.accountManager,
+        exportId: review.exportId,
+        status: ReviewStatus.approved,
+        pack: review.pack,
+        decisions: inv.namedArguments[#decisions] as Map<String, ItemDecision>,
+        amNotes: '',
+        openedAt: review.openedAt,
+        approvedAt: inv.namedArguments[#approvedAt] as DateTime,
+        approvedBy: inv.namedArguments[#approvedBy] as String,
+        pdfPath: 'rev-1.pdf',
+        createdAt: review.createdAt,
+      );
+    });
+    when(() => files.download(any(), any())).thenAnswer((_) async {});
+    Duration? reported;
+    vm.approvedEvent.stream.listen((d) => reported = d);
+
+    vm.approve();
+    await pumpEventQueue();
+
+    expect(vm.isApproved.value, isTrue);
+    expect(reported, const Duration(minutes: 18));
+    verify(() => files.download(bytes, any(that: endsWith('.pdf')))).called(1);
+    final decisions =
+        verify(
+              () => pdf.build(
+                pack: any(named: 'pack'),
+                decisions: captureAny(named: 'decisions'),
+                accountManager: 'Nadia Sinclair',
+                approvedAt: any(named: 'approvedAt'),
+              ),
+            ).captured.single
+            as Map<String, ItemDecision>;
+    expect(decisions.values.where((d) => d.acknowledged), isNotEmpty);
+  });
+
+  test('stale data asks the AM before drafting', () async {
+    clock.value = DateTime(2026, 11, 12, 10);
+    final vm = createVm()..load();
+    await pumpEventQueue();
+
+    expect(vm.phase.value, ReviewPhase.confirmStaleData);
+    verifyNever(
+      () => reviews.createDraft(
+        pack: any(named: 'pack'),
+        accountManager: any(named: 'accountManager'),
+        openedAt: any(named: 'openedAt'),
+      ),
+    );
+
+    vm.continueWithStaleData();
+    await pumpEventQueue();
+    expect(vm.phase.value, ReviewPhase.ready);
+    expect(
+      vm.pack.value!.sections.firstWhere((s) => s.kind == ReviewSectionKind.billing).isStale,
+      isTrue,
+    );
+  });
+}

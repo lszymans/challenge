@@ -7,10 +7,6 @@ class _HomeBodyMedium extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints.expand(),
-      color: AppColors.error,
-      child: Center(child: Text('$selectedTabIndex')),
-    );
+    return _HomeTabContent(tabIndex: selectedTabIndex);
   }
 }

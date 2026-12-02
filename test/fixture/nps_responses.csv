@@ -1,0 +1,12 @@
+response_id,survey,responded_on,customer_id,respondent_email,score
+N41,2025-03,2025-03-26,C1161,ethan.whitfield@delacroixjessopco.example,9
+N177,2025-06,2025-06-29,C1159,leo.lowell@highmoorcreative.example,9
+N208,2025-06,2025-06-19,C1273,leo.finch@jessoporwellagency.example,5
+N245,2025-06,2025-06-24,C1394,clara.castellano@northgatetechnologyser.example,9
+N309,2025-09,2025-09-29,C1159,leo.lowell@highmoorcreative.example,9
+N310,2025-09,2025-09-28,C1161,ethan.whitfield@delacroixjessopco.example,10
+N420,2025-12,2025-12-21,C1159,leo.lowell@highmoorcreative.example,9
+N534,2026-03,2026-03-29,C1159,maria.ruiz@highmoorcreative.example,10
+N554,2026-03,2026-03-30,C1273,joel.okafor@jessoporwellagency.example,5
+N582,2026-03,2026-03-30,C1394,chloe.mbeki@northgatetechnologyser.example,10
+N750,2026-09,2026-09-24,C1159,maria.ruiz@highmoorcreative.example,10

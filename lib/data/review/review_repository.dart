@@ -1,0 +1,131 @@
+import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
+
+import '../remote/supabase_data_source.dart';
+import 'entity/business_review.dart';
+import 'entity/review_pack.dart';
+
+abstract class IReviewRepository {
+  /// Latest review per customer for this AM.
+  Future<Map<String, BusinessReview>> latestForAccountManager(String accountManager);
+
+  /// All reviews of a customer, newest first.
+  Future<List<BusinessReview>> listForCustomer(String customerId);
+
+  Future<BusinessReview> createDraft({
+    required ReviewPack pack,
+    required String accountManager,
+    required DateTime openedAt,
+  });
+
+  Future<BusinessReview> saveDraft({
+    required String id,
+    required Map<String, ItemDecision> decisions,
+    required String amNotes,
+  });
+
+  /// Stores the PDF and marks the review approved.
+  Future<BusinessReview> approve({
+    required BusinessReview review,
+    required Map<String, ItemDecision> decisions,
+    required String amNotes,
+    required Uint8List pdfBytes,
+    required String approvedBy,
+    required DateTime approvedAt,
+  });
+
+  Future<Uint8List> downloadPdf(String pdfPath);
+}
+
+@Singleton(as: IReviewRepository)
+class ReviewRepository implements IReviewRepository {
+  ReviewRepository(this._remote);
+
+  static const table = 'business_reviews';
+  static const bucket = 'review-reports';
+
+  final SupabaseDataSource _remote;
+
+  @override
+  Future<Map<String, BusinessReview>> latestForAccountManager(String accountManager) async {
+    final rows = await _remote.select(
+      table,
+      column: 'account_manager',
+      value: accountManager,
+      orderBy: 'created_at',
+    );
+    final latest = <String, BusinessReview>{};
+    for (final row in rows) {
+      final review = BusinessReview.fromJson(row);
+      latest.putIfAbsent(review.customerId, () => review);
+    }
+    return latest;
+  }
+
+  @override
+  Future<List<BusinessReview>> listForCustomer(String customerId) async {
+    final rows = await _remote.select(
+      table,
+      column: 'customer_id',
+      value: customerId,
+      orderBy: 'created_at',
+    );
+    return rows.map(BusinessReview.fromJson).toList();
+  }
+
+  @override
+  Future<BusinessReview> createDraft({
+    required ReviewPack pack,
+    required String accountManager,
+    required DateTime openedAt,
+  }) async {
+    final row = await _remote.insert(table, {
+      'customer_id': pack.customerId,
+      'customer_name': pack.customerName,
+      'account_manager': accountManager,
+      'export_id': pack.exportId,
+      'status': ReviewStatus.draft.name,
+      'pack': pack.toJson(),
+      'opened_at': openedAt.toUtc().toIso8601String(),
+    });
+    return BusinessReview.fromJson(row);
+  }
+
+  @override
+  Future<BusinessReview> saveDraft({
+    required String id,
+    required Map<String, ItemDecision> decisions,
+    required String amNotes,
+  }) async {
+    final row = await _remote.update(table, id, {
+      'decisions': {for (final e in decisions.entries) e.key: e.value.toJson()},
+      'am_notes': amNotes,
+    });
+    return BusinessReview.fromJson(row);
+  }
+
+  @override
+  Future<BusinessReview> approve({
+    required BusinessReview review,
+    required Map<String, ItemDecision> decisions,
+    required String amNotes,
+    required Uint8List pdfBytes,
+    required String approvedBy,
+    required DateTime approvedAt,
+  }) async {
+    final path = '${review.id}.pdf';
+    await _remote.uploadFile(bucket, path, pdfBytes, 'application/pdf');
+    final row = await _remote.update(table, review.id, {
+      'decisions': {for (final e in decisions.entries) e.key: e.value.toJson()},
+      'am_notes': amNotes,
+      'status': ReviewStatus.approved.name,
+      'approved_at': approvedAt.toUtc().toIso8601String(),
+      'approved_by': approvedBy,
+      'pdf_path': path,
+    });
+    return BusinessReview.fromJson(row);
+  }
+
+  @override
+  Future<Uint8List> downloadPdf(String pdfPath) => _remote.downloadFile(bucket, pdfPath);
+}

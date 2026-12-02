@@ -1,0 +1,42 @@
+invoice_id,customer_id,customer_name,type,issue_date,due_date,service_period_months,amount,currency,status,paid_date,payment_method
+INV-20365,C1273,Jessop & Orwell Agency,subscription,2022-08-26,2022-09-25,12,60960.00,USD,paid,2022-10-16,ach
+INV-20389,C1159,Highmoor Creative,subscription,2022-09-06,2022-10-06,12,67080.00,USD,paid,2022-10-12,ach
+INV-20402,C1161,"Delacroix, Jessop & Co",subscription,2022-09-09,2022-10-09,12,44640.00,USD,paid,2022-11-20,check
+INV-21308,C1348,Ellery Legal,subscription,2023-06-17,2023-06-17,3,17025.00,USD,paid,2023-06-17,card
+INV-21309,C1348,Ellery Legal,implementation,2023-06-17,2023-07-17,1,8000.00,USD,paid,2023-06-17,card
+INV-21568,C1273,Jessop & Orwell Agency,subscription,2023-08-26,2023-09-25,12,60960.00,USD,paid,2023-11-19,ach
+INV-21596,C1159,Highmoor Creative,subscription,2023-09-06,2023-10-06,12,67080.00,USD,paid,2023-10-10,ach
+INV-21611,C1161,"Delacroix, Jessop & Co",subscription,2023-09-09,2023-10-09,12,44640.00,USD,paid,2023-11-12,check
+INV-21649,C1348,Ellery Legal,subscription,2023-09-17,2023-09-17,3,17025.00,USD,paid,2023-09-17,card
+INV-21987,C1348,Ellery Legal,subscription,2023-12-17,2023-12-17,3,17025.00,USD,paid,2023-12-17,card
+INV-22317,C1348,Ellery Legal,subscription,2024-03-17,2024-03-17,3,17025.00,USD,paid,2024-03-17,card
+INV-22587,C1394,Northgate Technology Services,subscription,2024-05-27,2024-06-26,3,8865.00,USD,paid,2024-06-27,ach
+INV-22588,C1394,Northgate Technology Services,implementation,2024-05-27,2024-06-26,1,8000.00,USD,paid,2024-07-02,ach
+INV-22650,C1348,Ellery Legal,subscription,2024-06-17,2024-06-17,3,17025.00,USD,paid,2024-06-17,card
+INV-22926,C1273,Jessop & Orwell Agency,subscription,2024-08-26,2024-09-25,12,60960.00,USD,paid,2024-10-21,ach
+INV-22932,C1394,Northgate Technology Services,subscription,2024-08-27,2024-09-26,3,8865.00,USD,paid,2024-10-12,ach
+INV-22957,C1159,Highmoor Creative,subscription,2024-09-06,2024-10-06,12,67080.00,USD,paid,2024-10-04,ach
+INV-22974,C1161,"Delacroix, Jessop & Co",subscription,2024-09-09,2024-10-09,12,46680.00,USD,paid,2024-10-24,check
+INV-23015,C1348,Ellery Legal,subscription,2024-09-17,2024-09-17,3,17025.00,USD,paid,2024-09-17,card
+INV-23281,C1394,Northgate Technology Services,subscription,2024-11-27,2024-12-27,3,8865.00,USD,paid,2024-12-31,ach
+INV-23363,C1348,Ellery Legal,subscription,2024-12-17,2024-12-17,3,17025.00,USD,paid,2024-12-17,card
+INV-23635,C1394,Northgate Technology Services,subscription,2025-02-27,2025-03-29,3,8865.00,USD,paid,2025-04-08,ach
+INV-23707,C1348,Ellery Legal,subscription,2025-03-17,2025-03-17,3,17025.00,USD,paid,2025-03-17,card
+INV-23980,C1394,Northgate Technology Services,subscription,2025-05-27,2025-06-26,3,9072.00,USD,paid,2025-06-21,ach
+INV-24047,C1348,Ellery Legal,subscription,2025-06-17,2025-06-17,3,17520.00,USD,paid,2025-06-17,card
+INV-24326,C1273,Jessop & Orwell Agency,subscription,2025-08-26,2025-09-25,12,62688.00,USD,paid,2025-10-12,ach
+INV-24332,C1394,Northgate Technology Services,subscription,2025-08-27,2025-09-26,3,9072.00,USD,paid,2025-09-28,ach
+INV-24357,C1159,Highmoor Creative,subscription,2025-09-06,2025-10-06,12,73248.00,USD,paid,2025-10-13,ach
+INV-24374,C1161,"Delacroix, Jessop & Co",subscription,2025-09-09,2025-10-09,12,41568.00,USD,paid,2025-11-17,check
+INV-24416,C1348,Ellery Legal,subscription,2025-09-17,2025-09-17,3,17520.00,USD,written_off,2026-02-14,card
+INV-24696,C1394,Northgate Technology Services,subscription,2025-11-27,2025-12-27,3,9072.00,USD,paid,2025-12-22,ach
+INV-24778,C1348,Ellery Legal,subscription,2025-12-17,2025-12-17,3,17520.00,USD,paid,2025-12-17,card
+INV-25055,C1394,Northgate Technology Services,subscription,2026-02-27,2026-03-29,3,9072.00,USD,paid,2026-03-25,ach
+INV-25127,C1348,Ellery Legal,subscription,2026-03-17,2026-03-17,3,17520.00,USD,paid,2026-03-17,card
+INV-25418,C1394,Northgate Technology Services,subscription,2026-05-27,2026-06-26,3,7224.00,USD,paid,2026-06-25,ach
+INV-25488,C1348,Ellery Legal,subscription,2026-06-17,2026-06-17,3,17520.00,USD,paid,2026-06-17,card
+INV-25784,C1273,Jessop & Orwell Agency,subscription,2026-08-26,2026-09-25,12,62688.00,USD,overdue,,ach
+INV-25791,C1394,Northgate Technology Services,subscription,2026-08-27,2026-09-26,3,7224.00,USD,paid,2026-10-01,ach
+INV-25815,C1159,Highmoor Creative,subscription,2026-09-06,2026-10-06,12,73248.00,USD,paid,2026-10-05,ach
+INV-25834,C1161,"Delacroix, Jessop & Co",subscription,2026-09-09,2026-10-09,12,41568.00,USD,overdue,,check
+INV-25877,C1348,Ellery Legal,subscription,2026-09-17,2026-09-17,3,17520.00,USD,paid,2026-09-17,card
