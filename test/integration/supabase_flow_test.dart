@@ -119,7 +119,7 @@ void main() {
     expect(await reviews.downloadFile(approved.briefPath!), brief);
     expect(await reviews.downloadFile(approved.deckPath!), deck);
 
-    final latest = await reviews.latestByCustomer();
-    expect(latest['C1159']!.status, ReviewStatus.approved);
+    final latest = await reviews.byCustomer();
+    expect(latest['C1159']!.latest.status, ReviewStatus.approved);
   }, skip: [url, key, email, password].contains(null) ? 'set the SUPABASE_IT_* variables' : false);
 }

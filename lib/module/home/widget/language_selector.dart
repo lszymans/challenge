@@ -27,8 +27,8 @@ class LanguageSelector extends StatelessWidget {
                         horizontal: AppDimens.spaceM,
                       ),
                       child: FittedBox(
-                        child: CountryFlag.fromLanguageCode(
-                          locale.languageCode,
+                        child: CountryFlag.fromCountryCode(
+                          locale.countryCode!,
                         ),
                       ),
                     ),
@@ -51,7 +51,7 @@ class LanguageSelector extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             FittedBox(
-              child: CountryFlag.fromLanguageCode(context.locale.languageCode),
+              child: CountryFlag.fromCountryCode(context.locale.countryCode!),
             ),
             const SizedBox(width: AppDimens.spaceXS),
             const Icon(Icons.keyboard_arrow_down),

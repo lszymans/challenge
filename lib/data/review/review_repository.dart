@@ -7,8 +7,8 @@ import 'entity/business_review.dart';
 import 'entity/review_pack.dart';
 
 abstract class IReviewRepository {
-  /// Latest review per customer id.
-  Future<Map<String, BusinessReview>> latestByCustomer();
+  /// Reviews per customer id.
+  Future<Map<String, CustomerReviews>> byCustomer();
 
   /// All reviews of a customer, newest first.
   Future<List<BusinessReview>> listForCustomer(String customerId);
@@ -60,14 +60,20 @@ class ReviewRepository implements IReviewRepository {
   final SupabaseDataSource _remote;
 
   @override
-  Future<Map<String, BusinessReview>> latestByCustomer() async {
+  Future<Map<String, CustomerReviews>> byCustomer() async {
+    // Newest first, so the first one seen per customer is the latest.
     final rows = await _remote.select(table, orderBy: 'created_at');
-    final latest = <String, BusinessReview>{};
+    final result = <String, CustomerReviews>{};
     for (final row in rows) {
       final review = BusinessReview.fromJson(row);
-      latest.putIfAbsent(review.customerId, () => review);
+      final approved = review.status == ReviewStatus.approved ? review : null;
+      result.update(
+        review.customerId,
+        (known) => (latest: known.latest, approved: known.approved ?? approved),
+        ifAbsent: () => (latest: review, approved: approved),
+      );
     }
-    return latest;
+    return result;
   }
 
   @override

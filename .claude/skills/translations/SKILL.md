@@ -23,7 +23,7 @@ description: Add, edit, rename or remove UI translations in this project (using 
   `Locale('en')` trips the `supportedLocales.contains(locale)` assertion.
 - Language names shown in pickers come from `locale.nativeName` (endonyms such as `English`,
   `Polski`, intentionally not translated), and flags come from
-  `CountryFlag.fromLanguageCode(locale.languageCode)` (`country_flags`). Never hardcode language names.
+  `CountryFlag.fromCountryCode(locale.countryCode!)` (`country_flags`). Never hardcode language names.
 - `MaterialApp` must get `...GlobalMaterialLocalizations.delegates` from `material_ui` in addition to
   `context.localizationDelegates`. easy_localization only adds the `flutter_localizations`
   delegates, which don't cover `material_ui` widgets.

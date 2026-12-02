@@ -176,5 +176,8 @@
   "statsMinutes": "Minuty",
   "statsModel": "Model",
   "statsCost": "Koszt",
-  "statsEmpty": "Brak zapisów."
+  "statsEmpty": "Brak zapisów.",
+  "reviewsFilterDrafts": "Wersje robocze",
+  "reviewsFilterAll": "Wszystkie",
+  "reviewsFilterNone": "Bez przeglądu"
 }

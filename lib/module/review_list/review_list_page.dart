@@ -6,6 +6,7 @@ import '../../common/route/app_router.dart';
 import '../../common/vm/base/base.dart';
 import '../../common/widget/data_status/data_status_banner.dart';
 import '../../common/widget/snack_bar/app_snack_bar.dart';
+import 'entity/customer_row.dart';
 import 'vm/review_list_vm.dart';
 import 'widget/customer_tile.dart';
 
@@ -61,6 +62,9 @@ class ReviewListPage extends StatelessWidget {
 class _Filters extends StatelessWidget {
   const _Filters();
 
+  /// Wide enough for the longest label in any language.
+  static const double _filterLabelWidth = 100;
+
   @override
   Widget build(BuildContext context) {
     final vm = context.read<ReviewListVm>();
@@ -83,6 +87,40 @@ class _Filters extends StatelessWidget {
                   ),
                   onChanged: vm.setQuery,
                 ),
+              ),
+              SegmentedButton<ReviewFilter>(
+                segments: [
+                  for (final filter in ReviewFilter.values)
+                    ButtonSegment(
+                      value: filter,
+                      // A fixed width: sized from the text, the first render measured the
+                      // fallback font and wrapped the label once the web font arrived.
+                      label: SizedBox(
+                        width: _filterLabelWidth,
+                        child: Text(
+                          context.tr(switch (filter) {
+                            ReviewFilter.noReview => LocaleKeys.reviewsFilterNone,
+                            ReviewFilter.drafts => LocaleKeys.reviewsFilterDrafts,
+                            ReviewFilter.approved => LocaleKeys.reviewStatusApprovedShort,
+                            ReviewFilter.all => LocaleKeys.reviewsFilterAll,
+                          }),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                    ),
+                ],
+                selected: {vm.filter.value},
+                // The orange fill marks the selection; a tick would also resize the segments.
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  foregroundColor: AppColors.neutral20,
+                  selectedForegroundColor: AppColors.neutral0,
+                  selectedBackgroundColor: AppColors.orange,
+                  padding: const EdgeInsets.symmetric(horizontal: AppDimens.spaceXS),
+                ),
+                onSelectionChanged: (value) => vm.setFilter(value.first),
               ),
               if (vm.hasOwnAccounts.value)
                 FilterChip(

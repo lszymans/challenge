@@ -176,5 +176,8 @@
   "statsMinutes": "Minutes",
   "statsModel": "Model",
   "statsCost": "Cost",
-  "statsEmpty": "Nothing recorded yet."
+  "statsEmpty": "Nothing recorded yet.",
+  "reviewsFilterDrafts": "Drafts",
+  "reviewsFilterAll": "All",
+  "reviewsFilterNone": "No review"
 }

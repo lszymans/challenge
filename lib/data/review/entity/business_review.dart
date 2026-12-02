@@ -49,6 +49,9 @@ bool isSectionIncluded(
 /// A downloadable file of an approved review.
 typedef ReviewFile = ({String path, String fileName});
 
+/// A customer's newest review, and their newest approved one (a newer draft must not hide it).
+typedef CustomerReviews = ({BusinessReview latest, BusinessReview? approved});
+
 /// A row in `business_reviews`.
 class BusinessReview {
   const BusinessReview({

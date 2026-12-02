@@ -44,7 +44,10 @@ class ReviewListVm extends ViewModel {
   late final _enterpriseOnly = createSignal<bool>(false, name: 'enterpriseOnly');
   ReadonlySignal<bool> get enterpriseOnly => _enterpriseOnly;
 
-  late final _reviews = createSignal<Map<String, BusinessReview>>(const {}, name: 'reviews');
+  late final _filter = createSignal<ReviewFilter>(ReviewFilter.noReview, name: 'filter');
+  ReadonlySignal<ReviewFilter> get filter => _filter;
+
+  late final _reviews = createSignal<Map<String, CustomerReviews>>(const {}, name: 'reviews');
 
   late final _reviewsError = createSignal<String?>(null, name: 'reviewsError');
   ReadonlySignal<String?> get reviewsError => _reviewsError;
@@ -77,12 +80,14 @@ class ReviewListVm extends ViewModel {
     final today = dateOnly(_clock.now());
     final query = _query.value.trim().toLowerCase();
     final reviews = _reviews.value;
+    final filter = _filter.value;
 
     // Enterprise accounts are the CS-4 core scope, so they come first, then by ARR.
     return [
       for (final c in dataset.customers)
         if (c.isActive &&
             (all || c.accountManager == _userName) &&
+            filter.matches(reviews[c.id]) &&
             (!_enterpriseOnly.value || c.plan == Plan.enterprise) &&
             (query.isEmpty ||
                 c.name.toLowerCase().contains(query) ||
@@ -91,7 +96,10 @@ class ReviewListVm extends ViewModel {
             customer: c,
             daysToRenewal: c.renewalDate?.difference(today).inDays,
             pastDueInvoices: dataset.invoicesOf(c.id).where((i) => i.isPastDuePerRecords).length,
-            latestReview: reviews[c.id],
+            // The approved view shows the approval and its files, not a newer draft.
+            latestReview: filter == ReviewFilter.approved
+                ? reviews[c.id]?.approved
+                : reviews[c.id]?.latest,
           ),
     ]..sort((a, b) {
       final aEnt = a.customer.plan == Plan.enterprise ? 0 : 1;
@@ -142,6 +150,10 @@ class ReviewListVm extends ViewModel {
   // ignore: use_setters_to_change_properties
   void setShowAll({required bool value}) => _showAll.value = value;
 
+  // Project convention: ViewModel state changes go through setXyz() methods.
+  // ignore: use_setters_to_change_properties
+  void setFilter(ReviewFilter value) => _filter.value = value;
+
   void download(ReviewFile file) => launch(() async {
     try {
       final bytes = await _reviewRepository.downloadFile(file.path);
@@ -154,7 +166,7 @@ class ReviewListVm extends ViewModel {
   Future<void> _loadReviews() async {
     _reviewsError.value = null;
     try {
-      _reviews.value = await _reviewRepository.latestByCustomer();
+      _reviews.value = await _reviewRepository.byCustomer();
     } catch (e) {
       _reviews.value = const {};
       _reviewsError.value = '$e';

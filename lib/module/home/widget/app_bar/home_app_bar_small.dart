@@ -99,7 +99,7 @@ class _LanguageTile extends StatelessWidget {
     return ListTile(
       leading: SizedBox(
         width: 32,
-        child: FittedBox(child: CountryFlag.fromLanguageCode(locale.languageCode)),
+        child: FittedBox(child: CountryFlag.fromCountryCode(locale.countryCode!)),
       ),
       title: Text(locale.nativeName),
       trailing: selected ? const Icon(Icons.check) : const SizedBox.shrink(),
