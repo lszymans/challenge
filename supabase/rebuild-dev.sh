@@ -29,6 +29,11 @@ supabase db push --linked --include-seed --yes
 if [[ -d supabase/functions ]] && compgen -G "supabase/functions/*/index.ts" > /dev/null; then
   echo "Deploying Edge Functions..."
   supabase functions deploy
+  if [[ -f supabase/functions/.env ]]; then
+    supabase secrets set --env-file supabase/functions/.env
+  else
+    echo "No supabase/functions/.env: AI help stays disabled."
+  fi
 else
   echo "No Edge Functions to deploy."
 fi

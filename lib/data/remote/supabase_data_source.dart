@@ -63,6 +63,12 @@ class SupabaseDataSource {
     return data;
   }
 
+  /// Calls an Edge Function that answers with a JSON object.
+  Future<Map<String, dynamic>> invokeForJson(String function, Map<String, dynamic> body) async {
+    final response = await _client.functions.invoke(function, body: body);
+    return response.data as Map<String, dynamic>;
+  }
+
   Future<Uint8List> downloadFile(String bucket, String path) =>
       _client.storage.from(bucket).download(path);
 

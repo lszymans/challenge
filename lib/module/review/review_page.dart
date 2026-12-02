@@ -15,6 +15,7 @@ import '../../data/review/entity/business_review.dart';
 import '../../data/review/entity/review_pack.dart';
 import 'service/review_content.dart';
 import 'vm/review_vm.dart';
+import 'widget/ai_assist_card.dart';
 import 'widget/review_item_tile.dart';
 import 'widget/section_title.dart';
 import 'widget/utilisation_chart.dart';
@@ -27,74 +28,85 @@ class ReviewPage extends StatelessWidget {
     final vm = context.read<ReviewVm>();
 
     return VmEventListener<String>(
-      event: vm.saveErrorEvent,
+      event: vm.aiErrorEvent,
       onEvent: (context, error) => AppSnackBar.show(
         context: context,
-        tag: 'reviewSaveError',
+        tag: 'aiError',
         params: AppSnackBarParams(
           status: AppSnackBarStatus.error,
-          body: context.tr(LocaleKeys.reviewSaveError, namedArgs: {'error': error}),
+          body: context.tr(LocaleKeys.aiError, namedArgs: {'error': error}),
         ),
       ),
-      child: VmEventListener<void>(
-        event: vm.closedEvent,
-        onEvent: (context, _) => context.canPop() ? context.pop() : context.go('/'),
-        child: VmEventListener<Duration>(
-          event: vm.approvedEvent,
-          onEvent: (context, duration) => AppSnackBar.show(
-            context: context,
-            tag: 'reviewApproved',
-            params: AppSnackBarParams(
-              status: AppSnackBarStatus.success,
-              body: context.tr(
-                LocaleKeys.reviewApprovedToast,
-                namedArgs: {'minutes': '${duration.inMinutes}'},
-              ),
-            ),
+      child: VmEventListener<String>(
+        event: vm.saveErrorEvent,
+        onEvent: (context, error) => AppSnackBar.show(
+          context: context,
+          tag: 'reviewSaveError',
+          params: AppSnackBarParams(
+            status: AppSnackBarStatus.error,
+            body: context.tr(LocaleKeys.reviewSaveError, namedArgs: {'error': error}),
           ),
-          child: Scaffold(
-            appBar: AppBar(
-              leading: BackButton(
-                onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+        ),
+        child: VmEventListener<void>(
+          event: vm.closedEvent,
+          onEvent: (context, _) => context.canPop() ? context.pop() : context.go('/'),
+          child: VmEventListener<Duration>(
+            event: vm.approvedEvent,
+            onEvent: (context, duration) => AppSnackBar.show(
+              context: context,
+              tag: 'reviewApproved',
+              params: AppSnackBarParams(
+                status: AppSnackBarStatus.success,
+                body: context.tr(
+                  LocaleKeys.reviewApprovedToast,
+                  namedArgs: {'minutes': '${duration.inMinutes}'},
+                ),
               ),
-              title: SignalBuilder(builder: (context) => Text(vm.customer.value?.name ?? '')),
-              actions: const [
-                _SaveStatus(),
-                SizedBox(width: AppDimens.spaceM),
-              ],
             ),
-            body: SignalBuilder(
-              builder: (context) => switch (vm.phase.value) {
-                ReviewPhase.loading || ReviewPhase.generating => Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CircularProgressIndicator(),
-                      if (vm.phase.value == ReviewPhase.generating) ...[
-                        const SizedBox(height: AppDimens.spaceM),
-                        Text(context.tr(LocaleKeys.reviewGenerating)),
+            child: Scaffold(
+              appBar: AppBar(
+                leading: BackButton(
+                  onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+                ),
+                title: SignalBuilder(builder: (context) => Text(vm.customer.value?.name ?? '')),
+                actions: const [
+                  _SaveStatus(),
+                  SizedBox(width: AppDimens.spaceM),
+                ],
+              ),
+              body: SignalBuilder(
+                builder: (context) => switch (vm.phase.value) {
+                  ReviewPhase.loading || ReviewPhase.generating => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        if (vm.phase.value == ReviewPhase.generating) ...[
+                          const SizedBox(height: AppDimens.spaceM),
+                          Text(context.tr(LocaleKeys.reviewGenerating)),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                ReviewPhase.error => Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        context.tr(
-                          LocaleKeys.reviewError,
-                          namedArgs: {'error': vm.error.value ?? ''},
+                  ReviewPhase.error => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.tr(
+                            LocaleKeys.reviewError,
+                            namedArgs: {'error': vm.error.value ?? ''},
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppDimens.spaceM),
-                      FilledButton(onPressed: vm.load, child: Text(context.tr(LocaleKeys.retry))),
-                    ],
+                        const SizedBox(height: AppDimens.spaceM),
+                        FilledButton(onPressed: vm.load, child: Text(context.tr(LocaleKeys.retry))),
+                      ],
+                    ),
                   ),
-                ),
-                ReviewPhase.confirmStaleData => const _StaleDataPrompt(),
-                ReviewPhase.ready => const _ReviewBody(),
-              },
+                  ReviewPhase.confirmStaleData => const _StaleDataPrompt(),
+                  ReviewPhase.ready => const _ReviewBody(),
+                },
+              ),
             ),
           ),
         ),
@@ -245,8 +257,12 @@ class _SectionsState extends State<_Sections> {
                 child: ListTile(
                   leading: const Icon(Icons.visibility, color: AppColors.orange),
                   title: Text(pack.watchOut),
+                  subtitle: pack.aiWatchOut == null
+                      ? null
+                      : Text('${context.tr(LocaleKeys.aiWatchOut)}: ${pack.aiWatchOut}'),
                 ),
               ),
+            const AiAssistCard(),
             const SizedBox(height: AppDimens.spaceS),
             SegmentedButton<ReviewOutput>(
               segments: [

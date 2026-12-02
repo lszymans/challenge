@@ -11,7 +11,7 @@ How it works:
    `data_exports`) and shared by every AM.
 2. **Reviews tab**: after signing in, the AM sees their own customers, Enterprise first. **All
    accounts** shows everyone's, to cover for a colleague.
-3. **Review page**: a rule-based draft is created (no AI) and saved in `business_reviews`. A
+3. **Review page**: a rule-based draft is created (AI help is optional, below) and saved in `business_reviews`. A
    "watch out for" line sits at the top. Two views:
    - **Internal brief**: everything, including billing, tickets, churn signals and data
      conflicts. Flagged items must be ticked "I checked the evidence".
@@ -29,6 +29,40 @@ The deck is built by the `build-deck` Edge Function (`supabase/functions/`, uses
 `pptxgenjs`). It accepts customer content only, requires a signed-in staff user and calls no
 outside service. `supabase start` serves it locally (restart after adding a function);
 `rebuild-dev.sh` deploys it. The Edge runtime downloads the npm packages on first use.
+
+### AI help (Claude), optional
+
+On a draft, **Ask Claude for a draft** suggests ticket themes, an internal "watch out for" line
+and an agenda. Anthropic has **no data processing agreement** with Ledgerline, so only this
+leaves the company, and the AM sees it before sending:
+
+- Sent: customer ID, plan, dates (data date, renewal, ticket signals, NPS), seats, monthly active
+  users, logins and invoice counts, feature flags, ticket counts by month, category and
+  priority, matched signal and feature-request names, first-response figures, CSAT ratings, NPS
+  scores, and counts and age in days of past-due invoices.
+- Never sent: names (customer, contacts, AM), email addresses, ticket subjects or text, invoice
+  or contract amounts, payment records, AM notes.
+
+The `review-assist` Edge Function enforces this: any extra field or free text rejects the
+request. The customer ID is a pseudonym, not anonymisation, and the signal names are derived
+from ticket text by keyword rules.
+
+**Quality limit:** Claude never reads a ticket, so its themes can only restate categories and
+counts. The rule-based "watch out for" line stays; Claude's line is shown beside it. AI themes
+are internal and must be ticked; AI agenda items are off in the deck until switched on.
+
+Model: `claude-haiku-5-5`, on trial for usefulness (set in the function's `model` constant). It has
+no automatic fallback, so a refused request just reports an error. Tokens and cost of every call are
+stored in `business_reviews.ai_calls` and, permanently, in the append-only `ai_usage` table.
+
+**Stats tab:** observed review time (open to approval, so breaks are included), AI calls and
+cost, and from those: weekly hours at today's 60 reviews a quarter, reviews that fit in 3 hours
+a week, and a monthly cost at 40 packs.
+
+Setup: copy `supabase/functions/.env.example` to `supabase/functions/.env` (gitignored), set
+`ANTHROPIC_API_KEY`, then `supabase stop && supabase start`. `rebuild-dev.sh` sets it as a
+secret on a remote project. Without a key the app works and AI help reports it is not
+configured.
 
 ## Setup on a fresh clone
 

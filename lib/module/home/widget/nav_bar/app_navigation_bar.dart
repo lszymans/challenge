@@ -28,6 +28,11 @@ class AppNavigationBar extends StatelessWidget {
           selectedIcon: const Icon(Icons.upload_file, color: AppColors.white),
           label: context.tr(LocaleKeys.menuDataImport),
         ),
+        NavigationDestination(
+          icon: const Icon(Icons.bar_chart, color: AppColors.gray),
+          selectedIcon: const Icon(Icons.bar_chart, color: AppColors.white),
+          label: context.tr(LocaleKeys.menuStats),
+        ),
       ],
     );
   }

@@ -384,3 +384,7 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 [functions.build-deck]
 # The function checks the user and their staff role itself.
 verify_jwt = false
+
+[functions.review-assist]
+# The function checks the user and their staff role itself.
+verify_jwt = false

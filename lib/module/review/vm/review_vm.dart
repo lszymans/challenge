@@ -8,10 +8,14 @@ import '../../../data/dataset/data_freshness.dart';
 import '../../../data/dataset/entity/customer.dart';
 import '../../../data/dataset/export_repository.dart';
 import '../../../data/file/file_service.dart';
+import '../../../data/review/entity/ai_suggestion.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../../../data/review/entity/review_pack.dart';
 import '../../../data/review/review_repository.dart';
+import '../service/ai_apply.dart';
+import '../service/ai_summary.dart';
 import '../service/deck_builder.dart';
+import '../service/review_assistant.dart';
 import '../service/review_generator.dart';
 import '../service/review_pdf_builder.dart';
 
@@ -27,6 +31,7 @@ class ReviewVm extends ViewModel {
     this._fileService,
     this._pdfBuilder,
     this._deckBuilder,
+    this._assistant,
     this._clock,
   );
 
@@ -37,6 +42,7 @@ class ReviewVm extends ViewModel {
   final IFileService _fileService;
   final IReviewPdfBuilder _pdfBuilder;
   final IDeckBuilder _deckBuilder;
+  final IReviewAssistant _assistant;
   final IClock _clock;
 
   static const _autosaveDelay = Duration(milliseconds: 800);
@@ -67,6 +73,10 @@ class ReviewVm extends ViewModel {
   late final _isApproving = createSignal<bool>(false, name: 'isApproving');
   ReadonlySignal<bool> get isApproving => _isApproving;
 
+  late final _isAsking = createSignal<bool>(false, name: 'isAsking');
+  ReadonlySignal<bool> get isAsking => _isAsking;
+
+  late final aiErrorEvent = createEvent<String>();
   late final saveErrorEvent = createEvent<String>();
   late final approvedEvent = createEvent<Duration>();
 
@@ -182,6 +192,61 @@ class ReviewVm extends ViewModel {
   void setAmNotes(String notes) {
     _amNotes.value = notes;
     _scheduleAutosave();
+  }
+
+  /// Exactly what asking Claude would send, so the AM can read it first. Null when this draft
+  /// cannot ask: it is approved, outdated, or built from an older export than the loaded one.
+  Map<String, dynamic>? aiRequest() {
+    final loaded = _loaded.value;
+    final review = _review.value;
+    if (loaded == null || review == null || isApproved.value) return null;
+    if (review.pack.isOutdated || review.exportId != loaded.export.id) return null;
+    return anonymisedSummary(
+      dataset: loaded.dataset,
+      export: loaded.export,
+      customerId: customerId!,
+    );
+  }
+
+  void askClaude(Map<String, dynamic> request) => launch(() async {
+    final review = _review.value;
+    if (review == null || _isAsking.value) return;
+    _isAsking.value = true;
+    try {
+      final suggestion = await _assistant.suggest(request, now: _clock.now());
+      await _saveAi(review.id, [...review.aiCalls, suggestion], review.pack);
+    } catch (e) {
+      aiErrorEvent.emit('$e');
+    } finally {
+      _isAsking.value = false;
+    }
+  });
+
+  void useSuggestion(AiPart part) => launch(() async {
+    final review = _review.value;
+    if (review == null || isApproved.value || review.aiCalls.isEmpty) return;
+    try {
+      final pack = applySuggestion(review.pack, review.aiCalls.last, part);
+      // Replaced AI text must be checked again.
+      final prefix = part == AiPart.ticketThemes ? 'support.ai.' : 'agenda.ai.';
+      if (part != AiPart.watchOut) {
+        _decisions.value = {..._decisions.value}..removeWhere((k, _) => k.startsWith(prefix));
+        _scheduleAutosave();
+      }
+      await _saveAi(review.id, review.aiCalls, pack);
+    } catch (e) {
+      saveErrorEvent.emit('$e');
+    }
+  });
+
+  Future<void> _saveAi(String id, List<AiSuggestion> calls, ReviewPack pack) async {
+    final saved = await _reviewRepository.saveAi(id: id, calls: calls, pack: pack);
+    _history.value = [
+      for (final r in _history.value)
+        if (r.id == id) saved else r,
+    ];
+    // The AM may have opened another review while waiting.
+    if (_review.value?.id == id) _review.value = saved;
   }
 
   void approve() => launch(() async {

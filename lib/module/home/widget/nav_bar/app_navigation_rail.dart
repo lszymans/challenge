@@ -27,6 +27,10 @@ class AppNavigationRail extends StatelessWidget {
           icon: const Icon(Icons.upload_file),
           label: Text(context.tr(LocaleKeys.menuDataImport)),
         ),
+        NavigationRailDestination(
+          icon: const Icon(Icons.bar_chart),
+          label: Text(context.tr(LocaleKeys.menuStats)),
+        ),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../remote/supabase_data_source.dart';
+import 'entity/ai_suggestion.dart';
 import 'entity/business_review.dart';
 import 'entity/review_pack.dart';
 
@@ -36,6 +37,13 @@ abstract class IReviewRepository {
   });
 
   Future<Uint8List> downloadFile(String path);
+
+  /// Stores the Claude calls of a draft, and the pack with any suggestion the AM took.
+  Future<BusinessReview> saveAi({
+    required String id,
+    required List<AiSuggestion> calls,
+    required ReviewPack pack,
+  });
 
   /// Deletes a draft. Approved reviews are the record of what was shared and are never deleted:
   /// throws [StateError] if the review is no longer a draft.
@@ -131,6 +139,19 @@ class ReviewRepository implements IReviewRepository {
       'approved_by': approvedBy,
       'brief_path': briefPath,
       'deck_path': deckPath,
+    });
+    return BusinessReview.fromJson(row);
+  }
+
+  @override
+  Future<BusinessReview> saveAi({
+    required String id,
+    required List<AiSuggestion> calls,
+    required ReviewPack pack,
+  }) async {
+    final row = await _remote.update(table, id, {
+      'ai_calls': [for (final c in calls) c.toJson()],
+      'pack': pack.toJson(),
     });
     return BusinessReview.fromJson(row);
   }

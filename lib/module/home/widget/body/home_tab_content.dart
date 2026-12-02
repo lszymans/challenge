@@ -9,6 +9,7 @@ class _HomeTabContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (tabIndex) {
       HomeVm.dataImportTab => const VmProvider<DataImportVm>(child: DataImportPage()),
+      HomeVm.statsTab => const VmProvider<StatsVm>(child: StatsPage()),
       _ => const VmProvider<ReviewListVm>(child: ReviewListPage()),
     };
   }

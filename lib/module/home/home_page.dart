@@ -13,6 +13,8 @@ import '../data_import/data_import_page.dart';
 import '../data_import/vm/data_import_vm.dart';
 import '../review_list/review_list_page.dart';
 import '../review_list/vm/review_list_vm.dart';
+import '../stats/stats_page.dart';
+import '../stats/vm/stats_vm.dart';
 import 'vm/home_vm.dart';
 import 'widget/account_menu_selector.dart';
 import 'widget/language_selector.dart';

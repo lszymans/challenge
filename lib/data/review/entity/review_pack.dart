@@ -132,6 +132,14 @@ class ReviewSection {
     notes: [for (final n in json['notes'] as List<dynamic>? ?? const []) '$n'],
   );
 
+  ReviewSection withItems(List<ReviewItem> items) => ReviewSection(
+    kind: kind,
+    items: items,
+    isStale: isStale,
+    unavailableSources: unavailableSources,
+    notes: notes,
+  );
+
   final ReviewSectionKind kind;
   final List<ReviewItem> items;
 
@@ -196,6 +204,7 @@ class ReviewPack {
     required this.sections,
     this.usageSeries = const [],
     this.watchOut = '',
+    this.aiWatchOut,
     this.version = currentVersion,
   });
 
@@ -214,6 +223,7 @@ class ReviewPack {
         UsagePoint.fromJson(p as Map<String, dynamic>),
     ],
     watchOut: json['watch_out'] as String? ?? '',
+    aiWatchOut: json['ai_watch_out'] as String?,
     version: (json['version'] as num?)?.toInt() ?? 1,
   );
 
@@ -230,9 +240,25 @@ class ReviewPack {
 
   /// The risk in one line, for the AM only.
   final String watchOut;
+
+  /// Claude's wording, shown next to (never instead of) the rule-based line.
+  final String? aiWatchOut;
   final int version;
 
   bool get isOutdated => version < currentVersion;
+
+  ReviewPack copyWith({List<ReviewSection>? sections, String? aiWatchOut}) => ReviewPack(
+    customerId: customerId,
+    customerName: customerName,
+    exportId: exportId,
+    exportDate: exportDate,
+    generatedAt: generatedAt,
+    sections: sections ?? this.sections,
+    usageSeries: usageSeries,
+    watchOut: watchOut,
+    aiWatchOut: aiWatchOut ?? this.aiWatchOut,
+    version: version,
+  );
 
   Iterable<ReviewItem> get allItems => sections.expand((s) => s.items);
 
@@ -247,6 +273,7 @@ class ReviewPack {
     'sections': [for (final s in sections) s.toJson()],
     'usage_series': [for (final p in usageSeries) p.toJson()],
     'watch_out': watchOut,
+    'ai_watch_out': aiWatchOut,
     'version': version,
   };
 }

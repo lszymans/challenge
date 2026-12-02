@@ -6,6 +6,7 @@ import 'package:challenge/data/review/entity/business_review.dart';
 import 'package:challenge/data/review/entity/review_pack.dart';
 import 'package:challenge/data/review/review_repository.dart';
 import 'package:challenge/module/review/service/deck_builder.dart';
+import 'package:challenge/module/review/service/review_assistant.dart';
 import 'package:challenge/module/review/service/review_pdf_builder.dart';
 import 'package:challenge/module/review/vm/review_vm.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,8 @@ class _MockAuth extends Mock implements IAuthRepository {}
 class _MockFiles extends Mock implements IFileService {}
 
 class _MockDeck extends Mock implements IDeckBuilder {}
+
+class _MockAssistant extends Mock implements IReviewAssistant {}
 
 class _MockPdf extends Mock implements IReviewPdfBuilder {}
 
@@ -120,7 +123,8 @@ void main() {
     );
   });
 
-  ReviewVm createVm() => ReviewVm('C1273', exports, reviews, auth, files, pdf, deck, clock);
+  ReviewVm createVm() =>
+      ReviewVm('C1273', exports, reviews, auth, files, pdf, deck, _MockAssistant(), clock);
 
   Future<ReviewVm> readyVm() async {
     final vm = createVm()..load();

@@ -13,7 +13,8 @@ class HomeVm extends ViewModel {
 
   static const reviewsTab = 0;
   static const dataImportTab = 1;
-  static const tabCount = 2;
+  static const statsTab = 2;
+  static const tabCount = 3;
 
   final ILocalStorageService _localStorageRepo;
 

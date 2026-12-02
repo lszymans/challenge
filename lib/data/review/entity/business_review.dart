@@ -1,3 +1,4 @@
+import 'ai_suggestion.dart';
 import 'review_pack.dart';
 
 enum ReviewStatus { draft, approved }
@@ -67,6 +68,7 @@ class BusinessReview {
     required this.createdAt,
     this.briefPath,
     this.deckPath,
+    this.aiCalls = const [],
   });
 
   factory BusinessReview.fromJson(Map<String, dynamic> json) {
@@ -91,6 +93,10 @@ class BusinessReview {
       pdfPath: json['pdf_path'] as String?,
       briefPath: json['brief_path'] as String?,
       deckPath: json['deck_path'] as String?,
+      aiCalls: [
+        for (final c in json['ai_calls'] as List<dynamic>? ?? const [])
+          AiSuggestion.fromJson(c as Map<String, dynamic>),
+      ],
       createdAt: time('created_at') ?? DateTime.now(),
     );
   }
@@ -112,6 +118,9 @@ class BusinessReview {
   final String? pdfPath;
   final String? briefPath;
   final String? deckPath;
+
+  /// Oldest first.
+  final List<AiSuggestion> aiCalls;
   final DateTime createdAt;
 
   /// Time from opening the generated pack to approving it (the COO's timing test).
