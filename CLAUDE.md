@@ -64,7 +64,7 @@ fvm dart run build_runner build --delete-conflicting-outputs   # injectable (inj
   context-less `LocaleKeys.x.tr()` does not refresh `const` widgets on locale change and is flagged
   by the `check` script. Never store translated text in fields or VMs; translate in `build`.
 - `part` files can't have their own imports — put imports in the parent library.
-- Don't add a dependency to a package or bump any package version unless asked..
+- Don't add a dependency to a package or bump any package version without permission.
 - UI: widgets import `package:material_ui/material_ui.dart`, not `flutter/material.dart`.
 - File names `snake_case`.
 - Keep features (`lib/module/<feature>/`) as decoupled as possible. Common behavior, services, 
@@ -107,4 +107,5 @@ Current process details are in `input/CS-4.txt` file.
 It takes our Account Managers 10h/week of their time. 
 Our target: We would like to reduce that time to 3h/week and additionally increase amount of accounts being reviewed with our Flutter web application.
 
-Conversation with CEO about requirements: `input/conversation_with_CEO.txt`.
+Conversation with COO about requirements: `input/conversation_with_COO.txt`.
+Task summary: `docs/CS-4_context.md`.
