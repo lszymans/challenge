@@ -135,7 +135,8 @@ Not needed: leads, marketing, P&L, payroll, vendor bills, people, deal notes, pr
 
 ## 8. Open questions and risks
 
-- Who owns the Monday refresh (an AM or the Head of CS)? Confirm with Daniel Banerjee.
-- A DPA with the LLM vendor before ticket text leaves the company, or PII redaction.
+- Monday refresh: decided. The Head of CS and the AMs share it; the Head of CS decides who runs it each week.
+- AI: Legal has not signed a data processing agreement with Anthropic and none is planned for this release, so only anonymised data (categories, counts, dates, usage figures, customer IDs) is sent. No ticket text, names, contact details or amounts leave the app.
+- NPS comments will not be delivered: the NPS export has scores only.
 - Usage export depends on engineering running it by hand (admin panel has no API).
 - What the AM still has to catch: mis-tagged or contradictory tickets, unapplied payments, departed contacts, context that isn't in any system (calls, emails, Gong).

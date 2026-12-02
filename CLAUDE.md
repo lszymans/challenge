@@ -78,8 +78,6 @@ fvm dart run build_runner build --delete-conflicting-outputs   # injectable (inj
 ## Testing
 
 - Unit tests: `flutter_test` + `mocktail`. Mock dependencies of tested class. Unit test business logic.
-- Integration / E2E: `patrol`, tests in root `patrol_test/` (fixtures in
-  `patrol_test/fixture/`), always run against the `stage` flavor (`lib/main_stage.dart`).
 
 ## Supabase backend
 

@@ -1,6 +1,6 @@
 # Business review output v2: internal brief and editable customer deck
 
-**Status:** stages 1-5 implemented. Stage 6 (validation runs) and opening a deck in Google Slides are still to do.
+**Status:** stages 1-5 implemented, and the deck was checked in Google Slides. Added since this plan: sign-in for Customer Success staff, optional AI help (Claude Haiku 5.5, anonymised data only), a Stats tab (review time and AI cost) and review status filters. Only stage 6 (validation runs) is still to do.
 
 ## Context
 Maya reviewed the Duarte Strategy sample (`input/conversation2.txt`). The content is broadly right, but:
@@ -73,7 +73,7 @@ The split is **strict**: an item marked "never" has no toggle to move it into th
 - After stage 4, repeat all three and include opening the deck in Google Slides.
 
 ## Limits to tell Maya
-- **"Unhappy NPS comments":** `nps_responses.csv` has no comment column. The brief shows score, respondent and date. I'll display comments if the export gains a `comment` column.
+- **"Unhappy NPS comments":** no NPS comments will be delivered; the export has scores only. The brief shows score, respondent and date.
 - **Last review goals:** not imported; the AM adds them in the slides.
 - **Google Slides:** the AM uploads the .pptx to Drive; there's no direct Google integration.
 
