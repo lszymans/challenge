@@ -67,6 +67,9 @@ class ReviewVm extends ViewModel {
   late final saveErrorEvent = createEvent<String>();
   late final approvedEvent = createEvent<Duration>();
 
+  /// The last review of this customer was deleted, so there is nothing left to show.
+  late final closedEvent = createEvent<void>();
+
   late final ReadonlySignal<Customer?> customer = createComputed(
     () => _loaded.value?.dataset.customersById[customerId],
   );
@@ -206,6 +209,27 @@ class ReviewVm extends ViewModel {
       await _fileService.download(bytes, review.pdfFileName);
     } catch (e) {
       saveErrorEvent.emit('$e');
+    }
+  });
+
+  void deleteDraft(BusinessReview review) => launch(() async {
+    if (review.status != ReviewStatus.draft) return;
+    final isCurrent = _review.value?.id == review.id;
+    // A pending autosave would write to the row being deleted.
+    if (isCurrent) EasyDebounce.cancel(_debounceTag);
+    try {
+      await _reviewRepository.deleteDraft(review.id);
+    } catch (e) {
+      saveErrorEvent.emit('$e');
+      return;
+    }
+    _history.value = _history.value.where((r) => r.id != review.id).toList();
+    if (!isCurrent) return;
+    // Never redraft automatically here, or the deleted draft would seem to come back.
+    if (_history.value.isNotEmpty) {
+      _show(_history.value.first);
+    } else {
+      closedEvent.fire();
     }
   });
 

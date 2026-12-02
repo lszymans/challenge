@@ -19,6 +19,17 @@ class SupabaseDataSource {
 
   Future<void> delete(String table, String id) => _client.from(table).delete().eq('id', id);
 
+  /// Deletes the row only while [column] equals [value]. Returns false if nothing matched.
+  Future<bool> deleteWhere(
+    String table,
+    String id, {
+    required String column,
+    required Object value,
+  }) async {
+    final rows = await _client.from(table).delete().eq('id', id).eq(column, value).select();
+    return rows.isNotEmpty;
+  }
+
   /// Rows where [column] equals [value] (all rows when [column] is null), newest first.
   Future<List<Map<String, dynamic>>> select(
     String table, {

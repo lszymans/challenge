@@ -6,6 +6,7 @@ import '../../common/vm/base/base.dart';
 import '../../common/widget/data_status/data_status_banner.dart';
 import '../../common/widget/snack_bar/app_snack_bar.dart';
 import 'vm/data_import_vm.dart';
+import 'widget/current_dataset_card.dart';
 import 'widget/import_candidates_table.dart';
 
 class DataImportPage extends StatelessWidget {
@@ -74,6 +75,10 @@ class _ImportForm extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (vm.current.value case final current?) ...[
+                CurrentDatasetCard(loaded: current),
+                const SizedBox(height: AppDimens.spaceL),
+              ],
               Text(context.tr(LocaleKeys.importTitle), style: textTheme.headlineSmall),
               const SizedBox(height: AppDimens.spaceS),
               Text(context.tr(LocaleKeys.importDescription)),

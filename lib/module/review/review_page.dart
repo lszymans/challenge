@@ -7,6 +7,7 @@ import '../../common/resource/resources.dart';
 import '../../common/util/formatters.dart';
 import '../../common/vm/base/base.dart';
 import '../../common/widget/data_status/data_status_banner.dart';
+import '../../common/widget/dialog/confirm_delete_draft.dart';
 import '../../common/widget/layout/responsive_widget_builder.dart';
 import '../../common/widget/snack_bar/app_snack_bar.dart';
 import '../../data/review/entity/business_review.dart';
@@ -33,62 +34,66 @@ class ReviewPage extends StatelessWidget {
           body: context.tr(LocaleKeys.reviewSaveError, namedArgs: {'error': error}),
         ),
       ),
-      child: VmEventListener<Duration>(
-        event: vm.approvedEvent,
-        onEvent: (context, duration) => AppSnackBar.show(
-          context: context,
-          tag: 'reviewApproved',
-          params: AppSnackBarParams(
-            status: AppSnackBarStatus.success,
-            body: context.tr(
-              LocaleKeys.reviewApprovedToast,
-              namedArgs: {'minutes': '${duration.inMinutes}'},
+      child: VmEventListener<void>(
+        event: vm.closedEvent,
+        onEvent: (context, _) => context.canPop() ? context.pop() : context.go('/'),
+        child: VmEventListener<Duration>(
+          event: vm.approvedEvent,
+          onEvent: (context, duration) => AppSnackBar.show(
+            context: context,
+            tag: 'reviewApproved',
+            params: AppSnackBarParams(
+              status: AppSnackBarStatus.success,
+              body: context.tr(
+                LocaleKeys.reviewApprovedToast,
+                namedArgs: {'minutes': '${duration.inMinutes}'},
+              ),
             ),
           ),
-        ),
-        child: Scaffold(
-          appBar: AppBar(
-            leading: BackButton(
-              onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+          child: Scaffold(
+            appBar: AppBar(
+              leading: BackButton(
+                onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+              ),
+              title: SignalBuilder(builder: (context) => Text(vm.customer.value?.name ?? '')),
+              actions: const [
+                _SaveStatus(),
+                SizedBox(width: AppDimens.spaceM),
+              ],
             ),
-            title: SignalBuilder(builder: (context) => Text(vm.customer.value?.name ?? '')),
-            actions: const [
-              _SaveStatus(),
-              SizedBox(width: AppDimens.spaceM),
-            ],
-          ),
-          body: SignalBuilder(
-            builder: (context) => switch (vm.phase.value) {
-              ReviewPhase.loading || ReviewPhase.generating => Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(),
-                    if (vm.phase.value == ReviewPhase.generating) ...[
-                      const SizedBox(height: AppDimens.spaceM),
-                      Text(context.tr(LocaleKeys.reviewGenerating)),
+            body: SignalBuilder(
+              builder: (context) => switch (vm.phase.value) {
+                ReviewPhase.loading || ReviewPhase.generating => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      if (vm.phase.value == ReviewPhase.generating) ...[
+                        const SizedBox(height: AppDimens.spaceM),
+                        Text(context.tr(LocaleKeys.reviewGenerating)),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              ReviewPhase.error => Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      context.tr(
-                        LocaleKeys.reviewError,
-                        namedArgs: {'error': vm.error.value ?? ''},
+                ReviewPhase.error => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        context.tr(
+                          LocaleKeys.reviewError,
+                          namedArgs: {'error': vm.error.value ?? ''},
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppDimens.spaceM),
-                    FilledButton(onPressed: vm.load, child: Text(context.tr(LocaleKeys.retry))),
-                  ],
+                      const SizedBox(height: AppDimens.spaceM),
+                      FilledButton(onPressed: vm.load, child: Text(context.tr(LocaleKeys.retry))),
+                    ],
+                  ),
                 ),
-              ),
-              ReviewPhase.confirmStaleData => const _StaleDataPrompt(),
-              ReviewPhase.ready => const _ReviewBody(),
-            },
+                ReviewPhase.confirmStaleData => const _StaleDataPrompt(),
+                ReviewPhase.ready => const _ReviewBody(),
+              },
+            ),
           ),
         ),
       ),
@@ -395,8 +400,15 @@ class _ApprovalPanel extends StatelessWidget {
                     'minutes': '${review.reviewDuration?.inMinutes ?? 0}',
                   },
                 ),
-              )
-            else ...[
+              ),
+            if (approved) ...[
+              const SizedBox(height: AppDimens.spaceM),
+              Text(context.tr(LocaleKeys.reviewNotes), style: textTheme.titleSmall),
+              const SizedBox(height: AppDimens.spaceXS),
+              SelectableText(
+                review.amNotes.isEmpty ? context.tr(LocaleKeys.reviewNoNotes) : review.amNotes,
+              ),
+            ] else ...[
               Text(
                 pending.isEmpty
                     ? context.tr(LocaleKeys.reviewAllChecked)
@@ -511,7 +523,15 @@ class _HistoryTile extends StatelessWidget {
         ),
       ),
       onTap: isCurrent ? null : () => vm.open(review),
-      trailing: review.pdfPath == null
+      trailing: review.status == ReviewStatus.draft
+          ? IconButton(
+              tooltip: context.tr(LocaleKeys.deleteDraft),
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                if (await confirmDeleteDraft(context)) vm.deleteDraft(review);
+              },
+            )
+          : review.pdfPath == null
           ? null
           : IconButton(
               tooltip: context.tr(LocaleKeys.downloadPdf),

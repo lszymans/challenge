@@ -240,4 +240,38 @@ void main() {
       isTrue,
     );
   });
+
+  test('deleting the only draft closes the page without drafting a new one', () async {
+    when(() => reviews.deleteDraft(any())).thenAnswer((_) async {});
+    final vm = await readyVm();
+    var closed = false;
+    vm.closedEvent.stream.listen((_) => closed = true);
+
+    vm.deleteDraft(vm.review.value!);
+    await pumpEventQueue();
+
+    expect(closed, isTrue);
+    expect(vm.history.value, isEmpty);
+    verify(() => reviews.deleteDraft('rev-1')).called(1);
+    verify(
+      () => reviews.createDraft(
+        pack: any(named: 'pack'),
+        accountManager: any(named: 'accountManager'),
+        openedAt: any(named: 'openedAt'),
+      ),
+    ).called(1);
+  });
+
+  test('a failed delete keeps the draft and reports the error', () async {
+    when(() => reviews.deleteDraft(any())).thenThrow(StateError('no longer a draft'));
+    final vm = await readyVm();
+    String? error;
+    vm.saveErrorEvent.stream.listen((e) => error = e);
+
+    vm.deleteDraft(vm.review.value!);
+    await pumpEventQueue();
+
+    expect(vm.history.value, hasLength(1));
+    expect(error, contains('no longer a draft'));
+  });
 }

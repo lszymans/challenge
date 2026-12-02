@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../common/resource/resources.dart';
 import '../../../common/util/formatters.dart';
+import '../../../common/widget/dialog/confirm_delete_draft.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../entity/customer_row.dart';
 
@@ -11,11 +12,13 @@ class CustomerTile extends StatelessWidget {
     required this.row,
     required this.onOpen,
     required this.onDownloadPdf,
+    required this.onDeleteDraft,
   });
 
   final CustomerRow row;
   final VoidCallback onOpen;
   final void Function(BusinessReview review) onDownloadPdf;
+  final void Function(BusinessReview review) onDeleteDraft;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +53,14 @@ class CustomerTile extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Chip(label: Text(_status(context, review))),
+          if (review != null && review.status == ReviewStatus.draft)
+            IconButton(
+              tooltip: context.tr(LocaleKeys.deleteDraft),
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                if (await confirmDeleteDraft(context)) onDeleteDraft(review);
+              },
+            ),
           if (review?.pdfPath != null)
             IconButton(
               tooltip: context.tr(LocaleKeys.downloadPdf),

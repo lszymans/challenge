@@ -35,6 +35,10 @@ abstract class IReviewRepository {
   });
 
   Future<Uint8List> downloadPdf(String pdfPath);
+
+  /// Deletes a draft. Approved reviews are the record of what was shared and are never deleted:
+  /// throws [StateError] if the review is no longer a draft.
+  Future<void> deleteDraft(String id);
 }
 
 @Singleton(as: IReviewRepository)
@@ -128,4 +132,15 @@ class ReviewRepository implements IReviewRepository {
 
   @override
   Future<Uint8List> downloadPdf(String pdfPath) => _remote.downloadFile(bucket, pdfPath);
+
+  @override
+  Future<void> deleteDraft(String id) async {
+    final deleted = await _remote.deleteWhere(
+      table,
+      id,
+      column: 'status',
+      value: ReviewStatus.draft.name,
+    );
+    if (!deleted) throw StateError('This review is no longer a draft, or was already deleted.');
+  }
 }

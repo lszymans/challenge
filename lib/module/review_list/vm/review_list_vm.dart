@@ -51,6 +51,7 @@ class ReviewListVm extends ViewModel {
   ReadonlySignal<String?> get reviewsError => _reviewsError;
 
   late final downloadErrorEvent = createEvent<String>();
+  late final deleteErrorEvent = createEvent<String>();
 
   late final ReadonlySignal<DataFreshness?> freshness = createComputed(() {
     final loaded = _loaded.value;
@@ -100,6 +101,23 @@ class ReviewListVm extends ViewModel {
 
   @override
   void onCreate() => load();
+
+  /// Drafts and approvals change on the review page, so statuses are reloaded on return.
+  @override
+  void onRouteVisible() {
+    final am = _selectedAm.value;
+    if (am != null) launch(() => _loadReviews(am));
+  }
+
+  void deleteDraft(BusinessReview review) => launch(() async {
+    try {
+      await _reviewRepository.deleteDraft(review.id);
+    } catch (e) {
+      deleteErrorEvent.emit('$e');
+    }
+    final am = _selectedAm.value;
+    if (am != null) await _loadReviews(am);
+  });
 
   void load({bool refresh = false}) => launch(() async {
     _isLoading.value = true;

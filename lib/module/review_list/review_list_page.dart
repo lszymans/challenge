@@ -17,31 +17,42 @@ class ReviewListPage extends StatelessWidget {
     final vm = context.read<ReviewListVm>();
 
     return VmEventListener<String>(
-      event: vm.downloadErrorEvent,
+      event: vm.deleteErrorEvent,
       onEvent: (context, error) => AppSnackBar.show(
         context: context,
-        tag: 'downloadError',
+        tag: 'deleteDraftError',
         params: AppSnackBarParams(
           status: AppSnackBarStatus.error,
-          body: context.tr(LocaleKeys.downloadError, namedArgs: {'error': error}),
+          body: context.tr(LocaleKeys.deleteDraftError, namedArgs: {'error': error}),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SignalBuilder(
-            builder: (context) => DataStatusBanner(
-              isLoading: vm.isLoading.value,
-              export: vm.loaded.value?.export,
-              freshness: vm.freshness.value,
-              error: vm.loadError.value,
-              onRetry: () => vm.load(refresh: true),
-            ),
+      child: VmEventListener<String>(
+        event: vm.downloadErrorEvent,
+        onEvent: (context, error) => AppSnackBar.show(
+          context: context,
+          tag: 'downloadError',
+          params: AppSnackBarParams(
+            status: AppSnackBarStatus.error,
+            body: context.tr(LocaleKeys.downloadError, namedArgs: {'error': error}),
           ),
-          const _Filters(),
-          const Divider(height: 1),
-          const Expanded(child: _CustomerList()),
-        ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SignalBuilder(
+              builder: (context) => DataStatusBanner(
+                isLoading: vm.isLoading.value,
+                export: vm.loaded.value?.export,
+                freshness: vm.freshness.value,
+                error: vm.loadError.value,
+                onRetry: () => vm.load(refresh: true),
+              ),
+            ),
+            const _Filters(),
+            const Divider(height: 1),
+            const Expanded(child: _CustomerList()),
+          ],
+        ),
       ),
     );
   }
@@ -142,6 +153,7 @@ class _CustomerList extends StatelessWidget {
                           row: row,
                           onOpen: () => context.push(Paths.review(row.customer.id)),
                           onDownloadPdf: vm.downloadPdf,
+                          onDeleteDraft: vm.deleteDraft,
                         );
                       },
                     ),
