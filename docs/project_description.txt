@@ -1,0 +1,49 @@
+LEDGERLINE BUSINESS REVIEW PACK
+https://ledgerline-b416f.web.app
+
+WHICH PROCESS, AND WHY
+CS-4, business review preparation. It takes about 10 hours a week, at 2-3 hours per review, so only the largest accounts get one. Reviews are the main early warning on churn and a chance to spot expansion. Most of the time goes on finding and stitching data, which software can do. The target is under 3 hours a week and many more accounts reviewed.
+
+WHAT IT DOES AND HOW TO USE IT
+It drafts an internal brief (PDF) and an editable customer deck (.pptx, opens in Google Slides).
+1. Once a week, one person uploads 9 CSV exports in "Data import". The Head of CS and the AMs share it. The Head of CS decides who runs it each week.
+2. The Account Manager (AM) signs in and picks a customer.
+3. The AM reads the "Watch out for" line, checks the evidence, ticks flagged items, edits the deck content and adds notes.
+4. "Approve" saves and downloads both files.
+"Stats" shows review time and AI cost. Data older than 7 days is warned about, and billing and open tickets are marked STALE.
+
+Sign-in: the email is firstname.surname@ledgerline.example and the default password is <Surname>2026!
+Example: nadia.sinclair@ledgerline.example / Sinclair2026!
+Accounts: Nadia Sinclair, Nadia Upton, Maria Yardley, Hannah Drummond (AMs) and Daniel Banerjee (Head of CS).
+Accounts to try: Highmoor Creative (straightforward), Jessop & Orwell Agency (overdue invoice), Ellery Legal (records disagree).
+
+WHAT IS AI, WHAT STAYS WITH A PERSON, AND WHY
+The draft itself is built by fixed rules, so numbers can be traced to evidence. AI is optional: Claude suggests ticket themes, a "Watch out for" line and an agenda. There is no data processing agreement with Anthropic yet, so it gets only the customer ID, plan, dates, categories, counts and usage figures: no names, ticket text or amounts. The AM sees what will be sent before sending it.
+The AM decides what is true and what the customer sees, because records can be late or contradict each other. Billing, tickets, churn signals and data conflicts can never be switched into the deck.
+
+WHAT IT GETS WRONG
+- An invoice can show as overdue although it was paid (matching lags 3-5 days). Payment matches are only "possible".
+- Ticket signals are keyword rules: they can miss things or raise false alarms.
+- Tickets can be mis-tagged or contradict the CRM; the tool does not decide which is right.
+- It knows nothing about calls, emails or goals from the last review. NPS has scores, no comments.
+- AI themes are shallow, because Claude never reads a ticket.
+- The SLA check ignores holidays.
+Review time so far: 4-15 minutes, depending on the complexity of the data.
+
+A REQUEST TO TESTERS
+Please do not use the AI draft too extensively. This is a demo preview, and every AI call is paid for. In real use, the AI should be connected with the company's own API key.
+
+WHAT I WOULD CONNECT IT TO AT THE REAL COMPANY
+- HubSpot: accounts, contacts, contracts, renewals and notes.
+- Zendesk: tickets. 
+- Stripe and QuickBooks: invoices and payments.
+- The Ledgerline admin panel: usage (it has no API today, so engineering would need to add a scheduled export).
+- Google Drive and Slides: create the deck directly, in the company template.
+- Company single sign-on, replacing the default passwords.
+
+WITH MORE TIME
+- Time reviews with new users on the three test accounts and report the weekly hours and monthly cost from real use.
+- Replace the weekly upload with automatic refresh.
+- Once Legal signs an agreement, compare AI output with and without ticket text.
+- Bring in last review's goals and actions, and NPS comments.
+- Extend the same data to renewal preparation, account health and expansion alerts.
