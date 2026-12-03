@@ -158,7 +158,7 @@ class _StaleDataPrompt extends StatelessWidget {
                 const SizedBox(height: AppDimens.spaceM),
                 DataStatusBanner(
                   isLoading: false,
-                  export: null,
+                  export: vm.export.value,
                   freshness: freshness,
                   error: null,
                   onRetry: vm.load,

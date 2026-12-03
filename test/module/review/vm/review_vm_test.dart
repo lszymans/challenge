@@ -250,6 +250,8 @@ void main() {
     await pumpEventQueue();
 
     expect(vm.phase.value, ReviewPhase.confirmStaleData);
+    // The dialog needs the export, or its banner reads "No data imported yet".
+    expect(vm.export.value, isNotNull);
     verifyNever(
       () => reviews.createDraft(
         pack: any(named: 'pack'),

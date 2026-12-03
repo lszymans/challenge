@@ -6,6 +6,7 @@ import '../../../common/vm/base/base.dart';
 import '../../../data/auth/auth_repository.dart';
 import '../../../data/dataset/data_freshness.dart';
 import '../../../data/dataset/entity/customer.dart';
+import '../../../data/dataset/entity/data_export.dart';
 import '../../../data/dataset/export_repository.dart';
 import '../../../data/file/file_service.dart';
 import '../../../data/review/entity/ai_suggestion.dart';
@@ -86,6 +87,8 @@ class ReviewVm extends ViewModel {
   late final ReadonlySignal<Customer?> customer = createComputed(
     () => _loaded.value?.dataset.customersById[customerId],
   );
+
+  late final ReadonlySignal<DataExport?> export = createComputed(() => _loaded.value?.export);
 
   late final ReadonlySignal<DataFreshness?> freshness = createComputed(() {
     final loaded = _loaded.value;
