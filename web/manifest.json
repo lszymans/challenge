@@ -1,11 +1,11 @@
 {
-    "name": "challenge",
-    "short_name": "challenge",
+    "name": "Ledgerline Business Reviews",
+    "short_name": "Reviews",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Business review preparation for Ledgerline Account Managers.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

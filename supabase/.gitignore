@@ -5,6 +5,7 @@
 # dotenvx
 .env.keys
 .env.local
+.env.hosted
 .env.*.local
 
 # Edge Function secrets (Anthropic API key)

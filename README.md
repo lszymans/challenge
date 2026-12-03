@@ -105,8 +105,10 @@ supabase db reset   # rebuild the local database from the committed files
 New, empty remote development project:
 
 ```bash
+supabase login
 supabase link --project-ref <ref>
-./supabase/rebuild-dev.sh   # pushes migrations + seed, deploys Edge Functions (`build-deck`)
+cp supabase/.env.local.example supabase/.env.hosted   # this project's URL, secret key, new passwords
+./supabase/rebuild-dev.sh --no-ai   # migrations, seed, Edge Functions, accounts; omit --no-ai to upload the AI key
 ```
 
 `rebuild-dev.sh` never resets a database. If the linked project already has migrations, it
@@ -160,6 +162,20 @@ Suggested accounts: Highmoor Creative (C1159, Hannah Drummond) is a straightforw
 Jessop & Orwell Agency (C1273, Nadia Sinclair) has an "overdue" invoice with a matching payment
 that hasn't been applied in the ledger. Ellery Legal (C1348, Maria Yardley) has records that
 disagree.
+
+## Publishing (Supabase free plan + Firebase Hosting)
+
+1. Set up the Supabase project as above. Use new, strong passwords: the development ones below
+   are public in this file.
+2. In the Supabase dashboard (Authentication), turn off "Allow new users to sign up" and set the
+   minimum password length to 10.
+3. `cp env.hosted.env.example env.hosted.env` and fill in the project URL and publishable key.
+4. `firebase login`, then `./deploy-web.sh <firebase-project-id>`.
+5. Sign in on the published site, import the data room, approve one review (this checks the
+   `build-deck` function).
+
+Free plan limits to expect: a project is paused after about a week without activity (restore it
+in the dashboard), there are no automatic backups, and database and file storage are capped.
 
 ## Tests
 

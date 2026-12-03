@@ -65,6 +65,11 @@ test_bundle.dart
 
 # flutter_dotenv lib
 env.env
+env.hosted.env
+
+# Firebase CLI cache
+.firebase/
+firebase-debug.log
 
 # FVM Version Cache
 .fvm/
