@@ -8,6 +8,7 @@ class SourceReport {
     required this.rowCount,
     required this.skippedRows,
     required this.latestDate,
+    this.earliestDate,
     required this.warnings,
   });
 
@@ -18,6 +19,7 @@ class SourceReport {
       rowCount: (json['row_count'] as num?)?.toInt() ?? 0,
       skippedRows: (json['skipped_rows'] as num?)?.toInt() ?? 0,
       latestDate: DateTime.tryParse(json['latest_date'] as String? ?? ''),
+      earliestDate: DateTime.tryParse(json['earliest_date'] as String? ?? ''),
       warnings: (json['warnings'] as List<dynamic>? ?? const []).map((e) => '$e').toList(),
     );
   }
@@ -29,6 +31,9 @@ class SourceReport {
   final int rowCount;
   final int skippedRows;
   final DateTime? latestDate;
+
+  /// Null for exports stored before the earliest date was recorded.
+  final DateTime? earliestDate;
   final List<String> warnings;
 
   Map<String, dynamic> toJson() => {
@@ -36,6 +41,7 @@ class SourceReport {
     'row_count': rowCount,
     'skipped_rows': skippedRows,
     'latest_date': latestDate?.toIso8601String().substring(0, 10),
+    'earliest_date': earliestDate?.toIso8601String().substring(0, 10),
     'warnings': warnings.take(maxStoredWarnings).toList(),
   };
 }

@@ -92,6 +92,11 @@ class ReviewGenerator {
       generatedAt: _now,
       sections: [sections[0], winsConcerns, _lastReview(), ...sections.skip(1), dataIssues, agenda],
       watchOut: _watchOut(ctx),
+      sourceDates: [
+        for (final source in DataSource.values)
+          if (export.sources[source] case final report?)
+            SourceDates(source: source, from: report.earliestDate, to: report.latestDate),
+      ],
       usageSeries: [
         for (final u in ctx.usage)
           UsagePoint(

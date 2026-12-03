@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../data/dataset/data_source.dart';
 import '../../../data/review/entity/business_review.dart';
 import '../../../data/review/entity/review_pack.dart';
 import 'review_content.dart';
@@ -33,6 +34,50 @@ String briefSectionTitle(ReviewSectionKind kind) => switch (kind) {
   ReviewSectionKind.dataIssues => 'Data conflicts and caveats',
   ReviewSectionKind.agenda => 'Proposed agenda',
 };
+
+/// What the dates in each export file are, in the customer-neutral English of the brief.
+String sourceDatesLabel(DataSource source) => switch (source) {
+  DataSource.customers => 'Customers (sign-up and churn dates)',
+  DataSource.contacts => 'Contacts',
+  DataSource.contracts => 'Contracts (term starts)',
+  DataSource.usage => 'Product usage (months)',
+  DataSource.tickets => 'Support tickets (opened, first response, resolved)',
+  DataSource.nps => 'NPS (responses)',
+  DataSource.invoices => 'Invoices (issued, paid)',
+  DataSource.payments => 'Payments (received, applied)',
+  DataSource.arAging => 'AR aging (invoices issued)',
+};
+
+/// One line per source, e.g. "Product usage (months): May 2025 to Oct 2026".
+List<String> sourceDateLines(ReviewPack pack) {
+  final day = DateFormat('MMM d, yyyy', 'en_US');
+  final month = DateFormat('MMM yyyy', 'en_US');
+  final exportDay = DateTime(pack.exportDate.year, pack.exportDate.month, pack.exportDate.day);
+  final present = {for (final s in pack.sourceDates) s.source};
+  return [
+    for (final s in pack.sourceDates)
+      if (s.source case final source?)
+        () {
+          final format = source == DataSource.usage ? month : day;
+          final from = s.from;
+          final to = s.to;
+          final range = switch ((from, to)) {
+            (null, null) => 'no dates in the file',
+            (null, final DateTime to) => 'latest ${format.format(to)}',
+            (final DateTime from, final DateTime to) =>
+              '${format.format(from)} to ${format.format(to)}',
+            (final DateTime from, null) => 'from ${format.format(from)}',
+          };
+          final late = to != null && DateTime(to.year, to.month, to.day).isAfter(exportDay)
+              ? ' (includes records dated after the export date)'
+              : '';
+          return '${sourceDatesLabel(source)}: $range$late';
+        }(),
+    for (final source in DataSource.values)
+      if (pack.sourceDates.isNotEmpty && !present.contains(source))
+        '${sourceDatesLabel(source)}: not in this export',
+  ];
+}
 
 /// Evidence is printed where the AM must verify before saying anything.
 const _sectionsWithEvidence = {ReviewSectionKind.billing, ReviewSectionKind.nps};
@@ -127,6 +172,18 @@ class ReviewPdfBuilder implements IReviewPdfBuilder {
                     ),
               ],
               pw.SizedBox(height: 6),
+            ],
+            if (sourceDateLines(pack) case final lines when lines.isNotEmpty) ...[
+              pw.Header(level: 1, text: 'Data sources'),
+              pw.Text(
+                printable(
+                  'Built from the export of ${date.format(pack.exportDate)}. '
+                  'Dates covered by each file:',
+                ),
+                style: const pw.TextStyle(fontSize: 10),
+              ),
+              for (final line in lines)
+                pw.Bullet(text: printable(line), style: const pw.TextStyle(fontSize: 9)),
             ],
             if (amNotes.trim().isNotEmpty) ...[
               pw.Header(level: 1, text: 'AM notes'),

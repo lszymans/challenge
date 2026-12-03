@@ -200,6 +200,28 @@ class UsagePoint {
   };
 }
 
+/// The dates one source covers in the export a pack was built from.
+class SourceDates {
+  const SourceDates({required this.source, required this.from, required this.to});
+
+  factory SourceDates.fromJson(Map<String, dynamic> json) => SourceDates(
+    source: DataSource.byName(json['source'] as String? ?? ''),
+    from: DateTime.tryParse(json['from'] as String? ?? ''),
+    to: DateTime.tryParse(json['to'] as String? ?? ''),
+  );
+
+  /// Null if the pack names a source this version does not know.
+  final DataSource? source;
+  final DateTime? from;
+  final DateTime? to;
+
+  Map<String, dynamic> toJson() => {
+    'source': source?.name,
+    'from': from?.toIso8601String().substring(0, 10),
+    'to': to?.toIso8601String().substring(0, 10),
+  };
+}
+
 /// The drafted business review for one customer, built from one export.
 class ReviewPack {
   const ReviewPack({
@@ -212,6 +234,7 @@ class ReviewPack {
     this.usageSeries = const [],
     this.watchOut = '',
     this.aiWatchOut = const [],
+    this.sourceDates = const [],
     this.version = currentVersion,
   });
 
@@ -231,6 +254,10 @@ class ReviewPack {
     ],
     watchOut: json['watch_out'] as String? ?? '',
     aiWatchOut: stringList(json['ai_watch_out']),
+    sourceDates: [
+      for (final s in json['source_dates'] as List<dynamic>? ?? const [])
+        SourceDates.fromJson(s as Map<String, dynamic>),
+    ],
     version: (json['version'] as num?)?.toInt() ?? 1,
   );
 
@@ -250,6 +277,9 @@ class ReviewPack {
 
   /// Claude's list of risks, shown next to (never instead of) the rule-based line.
   final List<String> aiWatchOut;
+
+  /// One entry per source in the export; a source missing from it has no entry.
+  final List<SourceDates> sourceDates;
   final int version;
 
   bool get isOutdated => version < currentVersion;
@@ -264,6 +294,7 @@ class ReviewPack {
     usageSeries: usageSeries,
     watchOut: watchOut,
     aiWatchOut: aiWatchOut ?? this.aiWatchOut,
+    sourceDates: sourceDates,
     version: version,
   );
 
@@ -281,6 +312,7 @@ class ReviewPack {
     'usage_series': [for (final p in usageSeries) p.toJson()],
     'watch_out': watchOut,
     'ai_watch_out': aiWatchOut,
+    'source_dates': [for (final s in sourceDates) s.toJson()],
     'version': version,
   };
 }

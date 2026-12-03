@@ -1,3 +1,4 @@
+import 'package:challenge/data/dataset/data_source.dart';
 import 'package:challenge/data/review/entity/business_review.dart';
 import 'package:challenge/data/review/entity/review_pack.dart';
 import 'package:challenge/module/review/service/review_content.dart';
@@ -122,5 +123,44 @@ void main() {
     );
 
     expect(titles(result), contains('Support summary'));
+  });
+
+  test('the brief lists the dates each source covers', () {
+    final lines = sourceDateLines(pack);
+
+    expect(lines, contains('Product usage (months): May 2025 to Oct 2026'));
+    expect(lines, hasLength(DataSource.values.length));
+    expect(ReviewPack.fromJson(pack.toJson()).sourceDates, hasLength(DataSource.values.length));
+  });
+
+  test('a source missing from the export is named, not left out', () {
+    final partial = loadFixtures(only: DataSource.values.toSet()..remove(DataSource.nps));
+    final p = ReviewGenerator(
+      dataset: partial.dataset,
+      export: partial.export,
+      now: DateTime(2026, 11, 2),
+    ).generate('C1273');
+
+    expect(sourceDateLines(p), contains('NPS (responses): not in this export'));
+  });
+
+  test('records dated after the export date are pointed out', () {
+    final late = ReviewPack(
+      customerId: 'C1',
+      customerName: 'x',
+      exportId: 'e',
+      exportDate: DateTime(2026, 10, 31),
+      generatedAt: DateTime(2026, 11, 2),
+      sections: const [],
+      sourceDates: [
+        SourceDates(
+          source: DataSource.tickets,
+          from: DateTime(2026, 7),
+          to: DateTime(2026, 11, 2, 15, 48),
+        ),
+      ],
+    );
+
+    expect(sourceDateLines(late).first, contains('(includes records dated after the export date)'));
   });
 }

@@ -81,6 +81,7 @@ class DatasetParser {
     final records = <T>[];
     var skipped = 0;
     DateTime? latest;
+    DateTime? earliest;
     for (var i = 0; i < table.rows.length; i++) {
       final row = table.rows[i];
       try {
@@ -93,7 +94,9 @@ class DatasetParser {
       }
       for (final column in source.dateColumns) {
         final date = RowReader.parseDate(row[column] ?? '');
-        if (date != null && (latest == null || date.isAfter(latest))) latest = date;
+        if (date == null) continue;
+        if (latest == null || date.isAfter(latest)) latest = date;
+        if (earliest == null || date.isBefore(earliest)) earliest = date;
       }
     }
 
@@ -105,6 +108,7 @@ class DatasetParser {
         rowCount: records.length,
         skippedRows: skipped,
         latestDate: latest,
+        earliestDate: earliest,
         warnings: warnings,
       ),
     );

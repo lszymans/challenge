@@ -17,6 +17,8 @@ How it works:
      conflicts. Flagged items must be ticked "I checked the evidence".
    - **Customer deck**: only content that may be shown to the customer. Internal items are not
      offered there, so they cannot be switched in.
+   The brief ends with a **Data sources** section: the dates each export file covers, flagging
+   files that are missing or hold records dated after the export date.
 4. **Approve**: produces the internal brief (PDF) and an editable customer deck (.pptx, upload
    to Drive to open in Google Slides). Both are stored in `review-reports` and downloaded. The
    time from opening to approval is recorded.

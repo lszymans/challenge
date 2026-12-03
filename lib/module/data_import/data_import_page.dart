@@ -75,10 +75,6 @@ class _ImportForm extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (vm.current.value case final current?) ...[
-                CurrentDatasetCard(loaded: current),
-                const SizedBox(height: AppDimens.spaceL),
-              ],
               Text(context.tr(LocaleKeys.importTitle), style: textTheme.headlineSmall),
               const SizedBox(height: AppDimens.spaceS),
               Text(context.tr(LocaleKeys.importDescription)),
@@ -140,6 +136,10 @@ class _ImportForm extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
+              if (vm.current.value case final current?) ...[
+                const SizedBox(height: AppDimens.spaceL),
+                CurrentDatasetCard(loaded: current),
               ],
             ],
           );

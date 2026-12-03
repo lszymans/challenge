@@ -22,6 +22,7 @@ void main() {
 
     expect(reports[DataSource.customers]!.rowCount, 5);
     expect(reports[DataSource.usage]!.latestDate, DateTime(2026, 10));
+    expect(reports[DataSource.usage]!.earliestDate, DateTime(2025, 5));
     expect(reports[DataSource.payments]!.latestDate, DateTime(2026, 10, 31));
     expect(reports.values.every((r) => r.skippedRows == 0), isTrue);
   });
