@@ -16,6 +16,8 @@ class App extends StatelessWidget {
       supportedLocales: AppLocales.supported,
       path: 'assets/translations',
       fallbackLocale: AppLocales.fallback,
+      // English unless the user picks another language, whatever the browser is set to.
+      startLocale: AppLocales.en,
       assetLoader: const CodegenLoader(),
       saveLocale: true,
       child: const FlavorBanner(child: BreakpointListener(child: AppView())),
